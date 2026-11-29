@@ -1171,3 +1171,22 @@ footer {
     font-size: 23px !important;
   }
 }
+.receipt{
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+}
+.receipt::after{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  left:50%;
+  bottom:45px;
+  transform:translateX(-50%);
+  width:270px;
+  height:270px;
+  background:url('/logo.png') center/contain no-repeat;
+  opacity:.09;
+  filter:blur(1px);
+  pointer-events:none;
+}
