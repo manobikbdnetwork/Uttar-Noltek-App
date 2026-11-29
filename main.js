@@ -3149,6 +3149,7 @@ async function adminView() {
 
   $('#saveDue').onclick = saveDue;
   $('#saveMonthlyDueSetting').onclick = saveMonthlyDueSetting;
+  $('#saveAdminBkashNumber').onclick = saveAdminBkashNumber;
   $('#savePayment').onclick = savePayment;
   $('#saveDonation').onclick = saveDonation;
   $('#saveExpense').onclick = saveExpense;
