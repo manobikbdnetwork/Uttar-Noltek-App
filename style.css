@@ -1240,36 +1240,37 @@ footer {
 .payment-application button:active {
   opacity: .85;
 }
-/* Payment application buttons */
-#showTrxForm,
-#showNoTrxForm {
-  display: block;
-  width: 100%;
-  min-height: 54px;
-  margin: 12px 0;
-  padding: 14px 18px;
-  border-radius: 15px;
-  font-size: 16px;
-  font-weight: 800;
-  letter-spacing: .2px;
-  box-shadow: 0 5px 14px rgba(15, 75, 130, .13);
-  transition: transform .2s, box-shadow .2s;
+
+/* Payment Application Button Design */
+button#showTrxForm.primary,
+button#showNoTrxForm.secondary {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 100% !important;
+  min-height: 56px;
+  margin: 14px 0 !important;
+  padding: 15px 18px !important;
+  border-radius: 14px !important;
+  font-size: 16px !important;
+  font-weight: 800 !important;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 50, 100, .13);
 }
 
-#showTrxForm {
-  color: #fff;
-  background: linear-gradient(135deg, #07549a, #1685d4);
-  border: 1px solid #07549a;
+button#showTrxForm.primary {
+  background: linear-gradient(135deg, #07549a, #1685d4) !important;
+  color: #fff !important;
+  border: none !important;
 }
 
-#showNoTrxForm {
-  color: #07549a;
-  background: #edf6ff;
-  border: 1px solid #9bcaf2;
+button#showNoTrxForm.secondary {
+  background: #edf6ff !important;
+  color: #07549a !important;
+  border: 2px solid #1685d4 !important;
 }
 
-#showTrxForm:active,
-#showNoTrxForm:active {
+button#showTrxForm:active,
+button#showNoTrxForm:active {
   transform: scale(.98);
 }
-
