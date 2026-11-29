@@ -3671,45 +3671,52 @@ async function editAdminFinanceRecord(kind, id) {
     alert('এডিট করা যায়নি: ' + error.message);
   }
 }
-
 async function deleteAdminFinanceRecord(kind, id) {
   if (!confirm('এই রিসিট এবং সংশ্লিষ্ট আবেদন মুছে ফেলতে চান?')) {
     return;
   }
 
   try {
-    const paymentRef = doc(db, kind, id);
+    if (kind === 'payments') {
+      const paymentRef = doc(db, 'payments', id);
 
-    await runTransaction(db, async transaction => {
-      const paymentSnap = await transaction.get(paymentRef);
+      await runTransaction(db, async transaction => {
+        const paymentSnap = await transaction.get(paymentRef);
 
-      if (!paymentSnap.exists()) {
-        throw new Error('রিসিট পাওয়া যায়নি।');
-      }
+        if (!paymentSnap.exists()) {
+          throw new Error('রিসিট পাওয়া যায়নি।');
+        }
 
-      transaction.delete(paymentRef);
+        const payment = paymentSnap.data();
 
-      // আবেদন থেকে অনুমোদিত পেমেন্ট হলে
-      // সংশ্লিষ্ট আবেদনটিও মুছবে
-      if (kind === 'payments' && id.startsWith('app_')) {
-        const applicationId = id.slice(4);
-        const applicationRef = doc(
-          db,
-          'paymentApplications',
-          applicationId
-        );
+        const applicationId =
+          payment.applicationId ||
+          (id.startsWith('app_') ? id.slice(4) : '');
 
-        const applicationSnap =
-          await transaction.get(applicationRef);
+        let applicationRef = null;
+        let applicationSnap = null;
 
-        if (applicationSnap.exists()) {
+        if (applicationId) {
+          applicationRef = doc(
+            db,
+            'paymentApplications',
+            applicationId
+          );
+
+          applicationSnap = await transaction.get(applicationRef);
+        }
+
+        transaction.delete(paymentRef);
+
+        if (applicationSnap && applicationSnap.exists()) {
           transaction.delete(applicationRef);
         }
-      }
-    });
+      });
+    } else {
+      await deleteDoc(doc(db, kind, id));
+    }
 
     alert('রিসিট ও সংশ্লিষ্ট আবেদন মুছে ফেলা হয়েছে।');
-
     await refreshAdmin();
 
   } catch (error) {
