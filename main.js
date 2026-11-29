@@ -4353,16 +4353,18 @@ onAuthStateChanged(auth, async user => {
   }
 });
 
+
 async function showPublicVerification(uid) {
   const app = document.getElementById('app') || document.body;
 
-  const escHtml = (value) => String(value || '').replace(/[&<>"']/g, char => ({
-    '&': '&amp;',
-    '<': '&lt;',
-    '>': '&gt;',
-    '"': '&quot;',
-    "'": '&#39;'
-  }[char]));
+  const escHtml = value =>
+    String(value ?? '').replace(/[&<>"']/g, char => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;'
+    }[char]));
 
   app.innerHTML = `
     <div style="max-width:480px;margin:30px auto;padding:20px;text-align:center;font-family:Arial,sans-serif">
@@ -4372,9 +4374,13 @@ async function showPublicVerification(uid) {
     </div>`;
 
   try {
-    if (!uid) throw new Error('সদস্যের পরিচয় পাওয়া যায়নি');
+    if (!uid) {
+      throw new Error('সদস্যের পরিচয় পাওয়া যায়নি');
+    }
 
-    const snap = await getDoc(doc(db, 'publicVerification', uid));
+    const snap = await getDoc(
+      doc(db, 'publicVerification', uid)
+    );
 
     if (!snap.exists()) {
       throw new Error('এই সদস্যের যাচাই তথ্য পাওয়া যায়নি');
@@ -4382,7 +4388,39 @@ async function showPublicVerification(uid) {
 
     const member = snap.data();
 
-    const status = String(member.status || 'pending');
+    let photo =
+      member.photoData ||
+      member.photoURL ||
+      '';
+
+    // পাবলিক যাচাই তথ্যতে ছবি না থাকলে
+    // সদস্যের নিজস্ব প্রোফাইল ছবি খুঁজবে
+    if (!photo) {
+      try {
+        const photoSnap = await getDoc(
+          doc(db, 'memberPhotos', uid)
+        );
+
+        if (photoSnap.exists()) {
+          photo =
+            photoSnap.data().photoData ||
+            '';
+        }
+      } catch (photoError) {
+        console.error(
+          'VERIFY MEMBER PHOTO ERROR:',
+          photoError
+        );
+      }
+    }
+
+    // ছবি না থাকলে সংগঠনের লোগো
+    photo = photo || '/logo.png';
+
+    const status = String(
+      member.status || 'pending'
+    );
+
     const statusText = {
       approved: 'অনুমোদিত সদস্য',
       pending: 'অনুমোদনের অপেক্ষায়',
@@ -4390,29 +4428,69 @@ async function showPublicVerification(uid) {
       rejected: 'আবেদন বাতিল'
     }[status] || status;
 
-    const photo = member.photoData || '';
-
     app.innerHTML = `
-      <div style="max-width:480px;margin:25px auto;padding:22px;border:1px solid #ddd;border-radius:15px;text-align:center;font-family:Arial,sans-serif;background:#fff;box-shadow:0 3px 12px #0001">
-        <img src="/logo.png" style="width:85px;height:85px;object-fit:contain">
-        <h2 style="margin:10px 0">উত্তর নলটেক সমাজকল্যাণ সংগঠন</h2>
-        <h3 style="color:#167345">সদস্য পরিচয় যাচাই</h3>
+      <div style="
+        max-width:480px;
+        margin:25px auto;
+        padding:22px;
+        border:1px solid #ddd;
+        border-radius:15px;
+        text-align:center;
+        font-family:Arial,sans-serif;
+        background:#fff;
+        box-shadow:0 3px 12px #0001
+      ">
+        <img
+          src="/logo.png"
+          alt="সংগঠনের লোগো"
+          style="width:85px;height:85px;object-fit:contain"
+        >
 
-        ${photo ? `
-          <img src="${photo}" alt="সদস্যের ছবি"
-            style="width:125px;height:145px;object-fit:cover;border:2px solid #ddd;border-radius:8px;margin:15px auto">
-        ` : `
-          <div style="width:125px;height:145px;margin:15px auto;background:#eee;display:flex;align-items:center;justify-content:center">
-            ছবি নেই
-          </div>
-        `}
+        <h2 style="margin:10px 0">
+          উত্তর নলটেক সমাজ কল্যাণ সংগঠন
+        </h2>
+
+        <h3 style="color:#167345">
+          সদস্য পরিচয় যাচাই
+        </h3>
+
+        <img
+          src="${escHtml(photo)}"
+          alt="সদস্যের ছবি"
+          onerror="this.onerror=null;this.src='/logo.png'"
+          style="
+            width:125px;
+            height:145px;
+            object-fit:cover;
+            border:2px solid #ddd;
+            border-radius:8px;
+            margin:15px auto;
+            display:block
+          "
+        >
 
         <div style="text-align:left;line-height:2.1">
-          <p><b>নাম:</b> ${escHtml(member.fullName)}</p>
-          <p><b>সদস্য নম্বর:</b> ${escHtml(member.memberNumber)}</p>
-          <p><b>ঠিকানা:</b> ${escHtml(member.address)}</p>
-          <p><b>সদস্যপদ:</b>
-            <span style="color:${status === 'approved' ? 'green' : 'red'};font-weight:bold">
+          <p>
+            <b>নাম:</b>
+            ${escHtml(member.fullName || 'তথ্য নেই')}
+          </p>
+
+          <p>
+            <b>সদস্য নম্বর:</b>
+            ${escHtml(member.memberNumber || 'তথ্য নেই')}
+          </p>
+
+          <p>
+            <b>ঠিকানা:</b>
+            ${escHtml(member.address || 'তথ্য নেই')}
+          </p>
+
+          <p>
+            <b>সদস্যপদ:</b>
+            <span style="
+              color:${status === 'approved' ? 'green' : 'red'};
+              font-weight:bold
+            ">
               ${escHtml(statusText)}
             </span>
           </p>
@@ -4425,15 +4503,26 @@ async function showPublicVerification(uid) {
     `;
   } catch (error) {
     app.innerHTML = `
-      <div style="max-width:450px;margin:40px auto;padding:25px;text-align:center;font-family:Arial">
+      <div style="
+        max-width:450px;
+        margin:40px auto;
+        padding:25px;
+        text-align:center;
+        font-family:Arial
+      ">
+        <img
+          src="/logo.png"
+          style="width:75px;height:75px;object-fit:contain"
+        >
         <h2>যাচাই করা যায়নি</h2>
-        <p>${escHtml(error.message || 'তথ্য লোড করতে সমস্যা হয়েছে')}</p>
+        <p>
+          ${escHtml(error.message || 'তথ্য লোড করতে সমস্যা হয়েছে')}
+        </p>
       </div>
     `;
   }
 }
-
-
+    
 async function syncAllPublicVerification(adminUid) {
   try {
     // অ্যাডমিন যাচাই
