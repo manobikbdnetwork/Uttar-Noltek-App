@@ -2155,6 +2155,7 @@ async function memberView() {
       </div>
     `).join('')
   : '<p>কোনো সদস্য পাওয়া যায়নি।</p>';
+  };
 
   $('#memberDirectorySearch').addEventListener('input', renderDirectory);
 
