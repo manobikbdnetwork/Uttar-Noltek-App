@@ -5476,6 +5476,7 @@ onAuthStateChanged(auth, async user => {
       adminSnap.data().status === 'approved'
     ) {
       await syncAllPublicVerification(user.uid);
+      await syncMember16JoiningDate(user.uid);
     }
 
   } catch (error) {
