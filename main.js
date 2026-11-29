@@ -3243,7 +3243,9 @@ async function setupAdminMemberCards() {
 
       const filtered = members.filter(member => {
         const name = member.fullName || member.name || '';
-        const id = member.memberId || member.id || '';
+        const id = member.memberNumber != null
+  ? formatMemberNumber(member.memberNumber, 'আইডি নেই')
+  : (member.memberId || member.id || 'আইডি নেই');
         return name.toLowerCase().includes(term) ||
           String(id).toLowerCase().includes(term);
       });
