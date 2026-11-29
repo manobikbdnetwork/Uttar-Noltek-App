@@ -3672,20 +3672,60 @@ async function editAdminFinanceRecord(kind, id) {
   }
 }
 
-
 async function deleteAdminFinanceRecord(kind, id) {
-  if (!confirm('এই আর্থিক রেকর্ডটি স্থায়ীভাবে মুছে ফেলতে চান?')) {
+  if (!confirm('এই আর্থিক রেকর্ডটি এবং সংশ্লিষ্ট আবেদন স্থায়ীভাবে মুছে ফেলতে চান?')) {
     return;
   }
 
   try {
-    await deleteDoc(doc(db, kind, id));
+    if (kind === 'payments') {
+      const paymentRef = doc(db, 'payments', id);
 
-    alert('রেকর্ড মুছে ফেলা হয়েছে।');
+      await runTransaction(db, async transaction => {
+        const paymentSnap = await transaction.get(paymentRef);
+
+        if (!paymentSnap.exists()) {
+          throw new Error('পেমেন্ট রেকর্ড পাওয়া যায়নি।');
+        }
+
+        const payment = paymentSnap.data();
+
+        // এই পেমেন্টের সঙ্গে যুক্ত আবেদন শনাক্ত
+        const applicationId =
+          payment.applicationId ||
+          (id.startsWith('app_') ? id.slice(4) : '');
+
+        let applicationRef = null;
+        let applicationSnap = null;
+
+        if (applicationId) {
+          applicationRef = doc(
+            db,
+            'paymentApplications',
+            applicationId
+          );
+
+          applicationSnap = await transaction.get(applicationRef);
+        }
+
+        // রিসিট/পেমেন্ট রেকর্ড মুছবে
+        transaction.delete(paymentRef);
+
+        // শুধু এই পেমেন্টের সংশ্লিষ্ট আবেদন মুছবে
+        if (applicationSnap && applicationSnap.exists()) {
+          transaction.delete(applicationRef);
+        }
+      });
+    } else {
+      await deleteDoc(doc(db, kind, id));
+    }
+
+    alert('রেকর্ড এবং সংশ্লিষ্ট আবেদন মুছে ফেলা হয়েছে।');
 
     await refreshAdmin();
 
   } catch (error) {
+    console.error('DELETE FINANCE RECORD ERROR:', error);
     alert('রেকর্ড মুছতে সমস্যা হয়েছে: ' + error.message);
   }
 }
