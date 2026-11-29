@@ -57,23 +57,37 @@ const contact = {
 /* COMMON HELPERS */
 
 function escapeHTML(value = '') {
-  return String(value).replace(/[&<>"']/g, c => ({
-    '&': '&amp;',
-    '<': '&lt;',
-    '>': '&gt;',
-    '"': '&quot;',
-    "'": '&#39;'
-  })[c]);
+  return String(value)
+    .replace(/[&<>"']/g, c => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;'
+    })[c]);
 }
 
 function esc(value = '') {
   return escapeHTML(value);
 }
 
+function dateText(value) {
+  if (!value) return 'তথ্য নেই';
+
+  const date = value.toDate
+    ? value.toDate()
+    : new Date(value);
+
+  if (Number.isNaN(date.getTime())) {
+    return 'তথ্য নেই';
+  }
+
+  return date.toLocaleDateString('bn-BD');
+}
+
 function logoHTML() {
   return `<img class="brandmark" src="${LOGO_URL}" alt="সংগঠনের লোগো">`;
 }
-  
 
 function formatPhone(value) {
   let p = value.replace(/[\s-]/g, '');
