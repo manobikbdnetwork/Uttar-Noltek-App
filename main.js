@@ -2338,6 +2338,7 @@ async function memberView() {
   `;
 
   setupNavigation();
+  setupMemberPaymentApplications();
 
   document.querySelectorAll('[data-goto]').forEach(button => {
     button.onclick = () => {
