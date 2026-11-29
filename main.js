@@ -90,6 +90,17 @@ function dateText(value) {
 
   return date.toLocaleDateString('bn-BD');
 }
+function formatMemberNumber(value, fallback = '') {
+  const raw = String(value ?? '').trim();
+
+  if (!raw) return fallback;
+
+  if (/^\d+$/.test(raw)) {
+    return String(Number(raw)).padStart(3, '0');
+  }
+
+  return raw;
+}
 
 function logoHTML() {
   return `<img class="brandmark" src="${LOGO_URL}" alt="সংগঠনের লোগো">`;
