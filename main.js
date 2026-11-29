@@ -4125,12 +4125,12 @@ async function changeStatus(uid, status) {
 async function assignOldMemberNumbers() {
   const button = $('#assignOldMemberNumbers');
 
-  if (!confirm('পুরোনো অনুমোদিত সদস্যদের ধারাবাহিক নম্বর দিতে চান?')) {
+  if (!confirm('পুরোনো সদস্যদের তথ্য ও নম্বর আপডেট করতে চান?')) {
     return;
   }
 
   button.disabled = true;
-  button.textContent = 'নম্বর তৈরি হচ্ছে...';
+  button.textContent = 'সদস্যদের তথ্য আপডেট হচ্ছে...';
 
   try {
     const users = await getList('users');
@@ -4151,9 +4151,9 @@ async function assignOldMemberNumbers() {
       const sequenceSnap = await transaction.get(sequenceRef);
 
       const snapshots = await Promise.all(
-        refs.flatMap(refsItem => [
-          transaction.get(refsItem.userRef),
-          transaction.get(refsItem.publicRef)
+        refs.flatMap(item => [
+          transaction.get(item.userRef),
+          transaction.get(item.publicRef)
         ])
       );
 
@@ -4171,13 +4171,13 @@ async function assignOldMemberNumbers() {
 
         const data = userSnap.data();
 
-        const existingNumber =
+        const memberNumber =
           data.memberNumber ||
           (publicSnap.exists()
             ? publicSnap.data().memberNumber
             : '');
 
-        const numericNumber = Number(existingNumber);
+        const numericNumber = Number(memberNumber);
 
         if (Number.isInteger(numericNumber)) {
           lastNumber = Math.max(lastNumber, numericNumber);
@@ -4187,7 +4187,7 @@ async function assignOldMemberNumbers() {
           userRef: refs[i].userRef,
           publicRef: refs[i].publicRef,
           data,
-          memberNumber: existingNumber
+          memberNumber
         });
       }
 
@@ -4205,27 +4205,33 @@ async function assignOldMemberNumbers() {
       );
 
       for (const member of records) {
-        if (member.memberNumber) continue;
+        let memberNumber = member.memberNumber;
 
-        lastNumber++;
+        if (!memberNumber) {
+          lastNumber++;
+          memberNumber = String(lastNumber).padStart(3, '0');
+        }
 
-        const memberNumber = String(lastNumber).padStart(3, '0');
-
-        transaction.set(member.userRef, {
-          memberNumber
-        }, { merge: true });
+        if (member.data.memberNumber !== memberNumber) {
+          transaction.set(member.userRef, {
+            memberNumber
+          }, { merge: true });
+        }
 
         const publicData = {
           ...member.data,
           memberNumber,
-          status: 'approved'
+          status: 'approved',
+          role: 'member'
         };
 
         delete publicData.password;
 
-        transaction.set(member.publicRef, publicData, {
-          merge: true
-        });
+        transaction.set(
+          member.publicRef,
+          publicData,
+          { merge: true }
+        );
       }
 
       transaction.set(sequenceRef, {
@@ -4234,12 +4240,13 @@ async function assignOldMemberNumbers() {
       }, { merge: true });
     });
 
-    alert('পুরোনো সদস্যদের নম্বর তৈরি হয়েছে।');
+    alert('সদস্যদের তথ্য সফলভাবে আপডেট হয়েছে।');
+
     await refreshAdmin();
 
   } catch (error) {
     console.error('OLD MEMBER NUMBER ERROR:', error);
-    alert('নম্বর তৈরি করা যায়নি: ' + error.message);
+    alert('সদস্যদের তথ্য আপডেট হয়নি: ' + error.message);
 
   } finally {
     button.disabled = false;
