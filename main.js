@@ -3004,6 +3004,11 @@ async function adminView() {
           <h2 class="heading-blue">চাঁদা জমা গ্রহণ</h2>
           <label>সদস্য নির্বাচন</label>
           <select id="payMember"></select>
+          <div id="payMemberDetails"
+     class="noticeitem"
+     style="margin-top:10px;"
+     hidden>
+</div>
           <label>মাস</label>
           <input id="payMonth" type="month">
           <label>জমার পরিমাণ</label>
