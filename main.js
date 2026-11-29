@@ -3947,9 +3947,10 @@ const pending = users.filter(
       await ensureDefaultConstitution(constitution);
 
     renderAdminConstitution(
-      sortByOrder(constitutionItems)
-      await loadAdminPaymentApplications();
-    );
+  sortByOrder(constitutionItems)
+);
+
+await loadAdminPaymentApplications();
 
     if ($('#constitutionStatus')) {
       $('#constitutionStatus').value = constitutionStatus;
