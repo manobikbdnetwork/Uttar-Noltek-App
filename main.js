@@ -3307,13 +3307,50 @@ async function refreshAdmin() {
 
     $('#payAmount').value = monthlyDue || '';
 
-    const members = users.filter(
-      u => u.status === 'approved'
-    );
+    
+let members = await Promise.all(
+  users
+    .filter(u =>
+      u.status === 'approved' &&
+      u.role !== 'admin'
+    )
+    .map(async u => {
+      const uid = u.uid || u.id;
+      let photoURL = u.photoURL || '/logo.png';
 
-    const pending = users.filter(
-      u => u.status === 'pending'
-    );
+      try {
+        const photoSnap = await getDoc(
+          doc(db, 'memberPhotos', uid)
+        );
+
+        if (photoSnap.exists()) {
+          const photoData =
+            photoSnap.data().photoData;
+
+          if (photoData) {
+            photoURL = photoData;
+          }
+        }
+      } catch (photoError) {
+        console.error(
+          'ADMIN MEMBER PHOTO ERROR:',
+          uid,
+          photoError
+        );
+      }
+
+      return {
+        ...u,
+        uid,
+        photoURL: photoURL || '/logo.png'
+      };
+    })
+);
+
+const pending = users.filter(
+  u => u.status === 'pending'
+);
+
 
     $('#memberCount').textContent =
       members.length.toLocaleString('bn-BD');
