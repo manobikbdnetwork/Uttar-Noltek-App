@@ -1948,6 +1948,7 @@ async function memberView() {
   { id: 'members', icon: '♙', label: 'সদস্য' },
   { id: 'contact', icon: '☎', label: 'যোগাযোগ' }
 ])}
+  `;
 
   setupNavigation();
 
