@@ -3878,32 +3878,75 @@ async function refreshAdmin() {
     $('#expenseTotal').textContent = money(expenseSum);
 
     // নতুন সদস্য আবেদন
-    $('#applicationList').innerHTML = pending.length
-      ? pending.map(u => `
+    
+$('#applicationList').innerHTML = pending.length
+  ? pending.map(u => {
+      const applicantId = u.uid || u.id || '';
+
+      return `
         <div class="applicant">
           <span>${escapeHTML(u.phone || '')}</span>
           <span>
-            <button data-approve="${escapeHTML(u.id)}">
+            <button
+              data-approve="${escapeHTML(applicantId)}"
+              ${!applicantId ? 'disabled' : ''}
+            >
               অনুমোদন
             </button>
-            <button data-reject="${escapeHTML(u.id)}">
+
+            <button
+              data-reject="${escapeHTML(applicantId)}"
+              ${!applicantId ? 'disabled' : ''}
+            >
               বাতিল
             </button>
           </span>
         </div>
-      `).join('')
-      : 'নতুন আবেদন নেই।';
+      `;
+    }).join('')
+  : 'নতুন আবেদন নেই।';
 
-    document.querySelectorAll('[data-approve]').forEach(button => {
-      button.onclick = () =>
-        changeStatus(button.dataset.approve, 'approved');
-    });
+document.querySelectorAll('[data-approve]').forEach(button => {
+  button.onclick = async () => {
+    const applicantId = button.dataset.approve;
 
-    document.querySelectorAll('[data-reject]').forEach(button => {
-      button.onclick = () =>
-        changeStatus(button.dataset.reject, 'rejected');
-    });
+    if (!applicantId) {
+      alert('আবেদনকারীর ID পাওয়া যায়নি।');
+      return;
+    }
 
+    button.disabled = true;
+
+    try {
+      await changeStatus(applicantId, 'approved');
+    } catch (error) {
+      console.error('APPROVE ERROR:', error);
+      alert('অনুমোদন করা যায়নি: ' + error.message);
+      button.disabled = false;
+    }
+  };
+});
+
+document.querySelectorAll('[data-reject]').forEach(button => {
+  button.onclick = async () => {
+    const applicantId = button.dataset.reject;
+
+    if (!applicantId) {
+      alert('আবেদনকারীর ID পাওয়া যায়নি।');
+      return;
+    }
+
+    button.disabled = true;
+
+    try {
+      await changeStatus(applicantId, 'rejected');
+    } catch (error) {
+      console.error('REJECT ERROR:', error);
+      alert('বাতিল করা যায়নি: ' + error.message);
+      button.disabled = false;
+    }
+  };
+});
     // অনুমোদিত সদস্য তালিকা
     $('#memberList').innerHTML = members.length
       ? members.map(u => {
