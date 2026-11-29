@@ -1114,6 +1114,7 @@ function receiptDate(payment) {
   return 'তারিখ সংরক্ষিত নেই';
 }
 
+
 function openReceipt(payment) {
   const number = receiptNumber(payment);
 
@@ -1140,39 +1141,182 @@ function openReceipt(payment) {
       <meta charset="UTF-8">
       <meta name="viewport" content="width=device-width, initial-scale=1">
       <title>ডিজিটাল রশিদ ${escapeHTML(number)}</title>
+
       <style>
-        body{font-family:Arial,sans-serif;background:#f2f6f4;padding:20px;color:#18352d}
-        .receipt{max-width:520px;margin:20px auto;background:white;padding:28px;border:2px solid #16805d;border-radius:16px}
-        .logo{width:90px;height:90px;object-fit:contain;display:block;margin:auto}
-        h1{text-align:center;color:#087653;font-size:22px}
-        h2{text-align:center;color:#d13d35}
-        .email{text-align:center;font-size:13px}
-        .line{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid #ddd}
-        .amount{font-size:25px;font-weight:bold;color:#087653;text-align:center;padding:20px}
-        .paid{text-align:center;color:#087653;font-weight:bold;border:1px solid #087653;padding:9px;border-radius:8px}
-        button{display:block;margin:20px auto 0;padding:12px 24px;background:#087653;color:white;border:0;border-radius:8px;font-size:16px}
-        @media print{body{background:white;padding:0}.receipt{border:1px solid #16805d;margin:0 auto}button{display:none}}
+        body {
+          font-family: Arial, sans-serif;
+          background: #f1f6fc;
+          padding: 20px;
+          color: #17324f;
+        }
+
+        .receipt {
+          position: relative;
+          isolation: isolate;
+          overflow: hidden;
+          max-width: 520px;
+          margin: 20px auto;
+          padding: 28px;
+          background: white;
+          border: 2px solid #07549a;
+          border-radius: 16px;
+        }
+
+        .receipt::after {
+          content: "";
+          position: absolute;
+          z-index: 0;
+          left: 50%;
+          bottom: 45px;
+          transform: translateX(-50%);
+          width: 270px;
+          height: 270px;
+          background: url('/logo.png') center / contain no-repeat;
+          opacity: .09;
+          filter: blur(1px);
+          pointer-events: none;
+        }
+
+        .receipt > * {
+          position: relative;
+          z-index: 1;
+        }
+
+        .logo {
+          width: 90px;
+          height: 90px;
+          object-fit: contain;
+          display: block;
+          margin: auto;
+        }
+
+        h1 {
+          text-align: center;
+          color: #07549a;
+          font-size: 22px;
+        }
+
+        h2 {
+          text-align: center;
+          color: #07549a;
+        }
+
+        .email {
+          text-align: center;
+          font-size: 13px;
+        }
+
+        .line {
+          display: flex;
+          justify-content: space-between;
+          gap: 12px;
+          padding: 11px 0;
+          border-bottom: 1px solid #d8e4f0;
+        }
+
+        .amount {
+          font-size: 25px;
+          font-weight: bold;
+          color: #07549a;
+          text-align: center;
+          padding: 20px;
+        }
+
+        .paid {
+          text-align: center;
+          color: #07549a;
+          font-weight: bold;
+          border: 1px solid #07549a;
+          padding: 9px;
+          border-radius: 8px;
+        }
+
+        button {
+          display: block;
+          margin: 20px auto 0;
+          padding: 12px 24px;
+          background: #07549a;
+          color: white;
+          border: 0;
+          border-radius: 8px;
+          font-size: 16px;
+        }
+
+        @media print {
+          body {
+            background: white;
+            padding: 0;
+          }
+
+          .receipt {
+            border: 1px solid #07549a;
+            margin: 0 auto;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+          }
+
+          button {
+            display: none;
+          }
+        }
       </style>
     </head>
+
     <body>
       <div class="receipt">
         <img class="logo" src="${LOGO_URL}" alt="সংগঠনের লোগো">
+
         <h1>উত্তর নলটেক সমাজ কল্যাণ সংগঠন</h1>
+
         <div class="email">${contact.email}</div>
+
         <h2>টাকা জমার রশিদ</h2>
-        <div class="line"><span>রশিদ নম্বর</span><b>${escapeHTML(number)}</b></div>
-        <div class="line"><span>সদস্যের নাম</span><b>${escapeHTML(memberName)}</b></div>
-        <div class="line"><span>সদস্য আইডি</span><b>${escapeHTML(memberId)}</b></div>
-        <div class="line"><span>চাঁদার মাস</span><b>${escapeHTML(payment.month || '')}</b></div>
-        <div class="line"><span>জমার তারিখ</span><b>${escapeHTML(receiptDate(payment))}</b></div>
-        <div class="line"><span>জমার মাধ্যম</span><b>${escapeHTML(payment.method || 'নগদ')}</b></div>
+
+        <div class="line">
+          <span>রশিদ নম্বর</span>
+          <b>${escapeHTML(number)}</b>
+        </div>
+
+        <div class="line">
+          <span>সদস্যের নাম</span>
+          <b>${escapeHTML(memberName)}</b>
+        </div>
+
+        <div class="line">
+          <span>সদস্য আইডি</span>
+          <b>${escapeHTML(memberId)}</b>
+        </div>
+
+        <div class="line">
+          <span>চাঁদার মাস</span>
+          <b>${escapeHTML(payment.month || '')}</b>
+        </div>
+
+        <div class="line">
+          <span>জমার তারিখ</span>
+          <b>${escapeHTML(receiptDate(payment))}</b>
+        </div>
+
+        <div class="line">
+          <span>জমার মাধ্যম</span>
+          <b>${escapeHTML(payment.method || 'নগদ')}</b>
+        </div>
+
         <div class="amount">${money(payment.amount)}</div>
+
         <div class="paid">পরিশোধ সম্পন্ন</div>
-        <p style="text-align:center;font-size:12px">এটি সংগঠনের সংরক্ষিত ডিজিটাল রশিদ।</p>
-        <button onclick="window.print()">রশিদ প্রিন্ট / PDF</button>
+
+        <p style="text-align:center;font-size:12px">
+          এটি সংগঠনের সংরক্ষিত ডিজিটাল রশিদ।
+        </p>
+
+        <button onclick="window.print()">
+          রশিদ প্রিন্ট / PDF
+        </button>
       </div>
     </body>
-    </html>`;
+    </html>
+  `;
 
   receiptWindow.document.open();
   receiptWindow.document.write(html);
