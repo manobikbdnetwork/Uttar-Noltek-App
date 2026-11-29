@@ -1891,19 +1891,6 @@ async function memberView() {
     { id: 'contact', icon: '☎', label: 'যোগাযোগ' }
   ];
 
-  const esc = value => escapeHTML(String(value ?? ''));
-
-  const dateText = value => {
-    if (!value) return 'তথ্য নেই';
-    const date = value.toDate ? value.toDate() : new Date(value);
-    if (isNaN(date.getTime())) return 'তথ্য নেই';
-    return date.toLocaleDateString('bn-BD', {
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric'
-    });
-  };
-
   app.innerHTML = baseHeader() + menuDrawer(menuItems) + `
     <main class="app-main">
 
