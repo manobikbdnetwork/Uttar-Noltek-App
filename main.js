@@ -2162,15 +2162,49 @@ async function memberView() {
   $('#memberDirectorySearch').addEventListener('input', renderDirectory);
 
   try {
-    const users = await getList('publicMembers');
+     const users = await getList('publicMembers');
 
-    directoryMembers = users.filter(member =>
-  member.status === 'approved' && member.role !== 'admin'
-).sort((a, b) =>
-  Number(a.memberNumber || 0) - Number(b.memberNumber || 0)
+directoryMembers = await Promise.all(
+  users
+    .filter(member =>
+      member.status === 'approved' &&
+      member.role !== 'admin'
+    )
+    .map(async member => {
+      const uid = member.uid || member.id;
+
+      let photoURL = member.photoURL || '/logo.png';
+
+      try {
+        const photoSnap = await getDoc(
+          doc(db, 'memberPhotos', uid)
+        );
+
+        if (photoSnap.exists()) {
+          const photoData = photoSnap.data().photoData;
+
+          if (photoData) {
+            photoURL = photoData;
+          }
+        }
+      } catch (error) {
+        console.error('MEMBER PHOTO LOAD ERROR:', uid, error);
+      }
+
+      return {
+        ...member,
+        uid,
+        photoURL
+      };
+    })
+).then(members =>
+  members.sort((a, b) =>
+    Number(a.memberNumber || 0) -
+    Number(b.memberNumber || 0)
+  )
 );
 
-    const memberCountSnap = await getDoc(
+const memberCountSnap = await getDoc(
   doc(db, 'publicFinance', 'summary')
 );
 
@@ -2182,7 +2216,7 @@ $('#memberDashboardCount').textContent =
   Number(memberCountData.approvedMemberCount || 0)
     .toLocaleString('bn-BD');
 
-    renderDirectory();
+renderDirectory();
   } catch (error) {
     console.error('MEMBER DIRECTORY ERROR:', error);
     $('#memberDashboardCount').textContent = 'লোড হয়নি';
