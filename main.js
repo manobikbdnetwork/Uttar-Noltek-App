@@ -4722,6 +4722,7 @@ async function saveDue() {
   try {
     const member = selectedMember('#dueMember');
     const month = $('#dueMonth').value;
+
     const amount = Number(
       $('#dueAmount').value ||
       $('#monthlyDueSetting').value
@@ -4735,9 +4736,37 @@ async function saveDue() {
       throw new Error('চাঁদার পরিমাণ ১০০ থেকে ৫,০০০ টাকার মধ্যে দিন।');
     }
 
+    const existingDues = await getList('dues', [
+      where('memberUid', '==', member.uid),
+      where('month', '==', month)
+    ]);
+
+    if (existingDues.length) {
+      throw new Error('এই সদস্যের এই মাসের চাঁদা আগে ধার্য করা হয়েছে।');
+    }
+
+    const memberSnap = await getDoc(doc(db, 'users', member.uid));
+
+    if (!memberSnap.exists()) {
+      throw new Error('সদস্যের তথ্য পাওয়া যায়নি।');
+    }
+
+    const memberData = memberSnap.data();
+
+    const memberName =
+      memberData.fullName ||
+      memberData.name ||
+      'নাম পাওয়া যায়নি';
+
+    const memberNumber =
+      memberData.memberNumber || '';
+
     await addDoc(collection(db, 'dues'), {
       memberUid: member.uid,
-      memberPhone: member.phone,
+      memberName,
+      memberNumber,
+      memberId: memberNumber || member.uid.slice(0, 10).toUpperCase(),
+      memberPhone: memberData.phone || member.phone,
       month,
       amount,
       createdAt: serverTimestamp(),
