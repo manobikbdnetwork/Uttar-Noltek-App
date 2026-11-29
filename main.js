@@ -2140,22 +2140,21 @@ async function memberView() {
 });
 
     $('#memberDirectory').innerHTML = filtered.length
-      ? filtered.map(member => `
-        <div class="noticeitem" style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
-          <img src="${esc(member.photoURL || '/logo.png')}"
-            style="width:48px;height:48px;object-fit:cover;border-radius:50%"
-            alt="সদস্য">
-          <div>
-            <b>${esc(member.fullName || 'নাম নেই')}</b>
-            <p>সদস্য নম্বর: ${esc(member.memberNumber || 'নম্বর নেই')}</p>
-            <p>আইডি: ${esc(String(member.uid || member.id || '').slice(0,10).toUpperCase())}</p>
-            <p>পেশা: ${esc(member.occupation || 'উল্লেখ নেই')}</p>
-            <p>যোগদানের তারিখ: ${dateText(member.createdAt)}</p>
-          </div>
+  ? filtered.map(member => `
+      <div class="noticeitem" style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
+        <img src="${esc(member.photoURL || '/logo.png')}"
+          style="width:48px;height:48px;object-fit:cover;border-radius:50%"
+          alt="সদস্য">
+        <div>
+          <b>${esc(member.fullName || 'নাম নেই')}</b>
+          <p>সদস্য নম্বর: ${esc(member.memberNumber || 'নম্বর নেই')}</p>
+          <p>আইডি: ${esc(String(member.uid || member.id || '').slice(0,10).toUpperCase())}</p>
+          <p>পেশা: ${esc(member.occupation || 'উল্লেখ নেই')}</p>
+          <p>যোগদানের তারিখ: ${dateText(member.createdAt)}</p>
         </div>
-      `).join('')
-      : '<p>কোনো সদস্য পাওয়া যায়নি।</p>';
-  };
+      </div>
+    `).join('')
+  : '<p>কোনো সদস্য পাওয়া যায়নি।</p>';
 
   $('#memberDirectorySearch').addEventListener('input', renderDirectory);
 
