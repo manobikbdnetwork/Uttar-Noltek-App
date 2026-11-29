@@ -2926,6 +2926,13 @@ async function adminView() {
 </button>
 
 <div id="memberList">লোড হচ্ছে...</div>
+<section class="panel">
+  <h2 class="heading-red">নিষ্ক্রিয় সদস্য</h2>
+  <p>পুরোনো সদস্যদের আবার সক্রিয় করুন।</p>
+  <div id="inactiveMemberList">
+    লোড হচ্ছে...
+  </div>
+</section>
         </section>
       </div>
 
