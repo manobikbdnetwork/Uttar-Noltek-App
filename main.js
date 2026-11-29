@@ -4047,7 +4047,19 @@ async function changeStatus(uid, status) {
       const sequenceRef = doc(db, 'publicMeta', 'memberSequence');
 
       await runTransaction(db, async transaction => {
-        const userSnap = await transaction.get(userRef);
+        const [
+          userSnap,
+          publicSnap,
+          sequenceSnap,
+          usersSnap,
+          publicMembersSnap
+        ] = await Promise.all([
+          transaction.get(userRef),
+          transaction.get(publicRef),
+          transaction.get(sequenceRef),
+          transaction.get(query(collection(db, 'users'))),
+          transaction.get(query(collection(db, 'publicMembers')))
+        ]);
 
         if (!userSnap.exists()) {
           throw new Error('সদস্যের তথ্য পাওয়া যায়নি।');
@@ -4059,32 +4071,58 @@ async function changeStatus(uid, status) {
           throw new Error('অ্যাডমিনকে সদস্য নম্বর দেওয়া হবে না।');
         }
 
-        const publicSnap = await transaction.get(publicRef);
-        const sequenceSnap = await transaction.get(sequenceRef);
+        const usedNumbers = new Set();
 
-        let memberNumber = userData.memberNumber ||
+        function addNumber(value) {
+          const number = Number(value);
+
+          if (Number.isInteger(number) && number > 0) {
+            usedNumbers.add(number);
+          }
+        }
+
+        usersSnap.forEach(item => {
+          addNumber(item.data().memberNumber);
+        });
+
+        publicMembersSnap.forEach(item => {
+          addNumber(item.data().memberNumber);
+        });
+
+        let memberNumber =
+          userData.memberNumber ||
           (publicSnap.exists()
             ? publicSnap.data().memberNumber
             : '');
 
-        let nextNumber = sequenceSnap.exists()
+        let numberValue = Number(memberNumber);
+
+        if (
+          !memberNumber ||
+          !Number.isInteger(numberValue) ||
+          numberValue <= 0
+        ) {
+          numberValue = 1;
+
+          while (usedNumbers.has(numberValue)) {
+            numberValue++;
+          }
+
+          memberNumber = String(numberValue).padStart(3, '0');
+        }
+
+        usedNumbers.add(numberValue);
+
+        let lastNumber = sequenceSnap.exists()
           ? Number(sequenceSnap.data().lastNumber || 0)
           : 0;
 
-        if (!Number.isFinite(nextNumber) || nextNumber < 0) {
-          nextNumber = 0;
+        if (!Number.isFinite(lastNumber) || lastNumber < 0) {
+          lastNumber = 0;
         }
 
-        // আগে থেকে নম্বর থাকলে সেটি অপরিবর্তিত থাকবে।
-        if (!memberNumber) {
-          nextNumber += 1;
-          memberNumber = String(nextNumber).padStart(3, '0');
-        } else {
-          const existingNumber = Number(memberNumber);
-
-          if (Number.isInteger(existingNumber)) {
-            nextNumber = Math.max(nextNumber, existingNumber);
-          }
+        for (const number of usedNumbers) {
+          lastNumber = Math.max(lastNumber, number);
         }
 
         const approvedAt =
@@ -4111,7 +4149,7 @@ async function changeStatus(uid, status) {
         });
 
         transaction.set(sequenceRef, {
-          lastNumber: nextNumber,
+          lastNumber,
           updatedAt: serverTimestamp()
         }, { merge: true });
       });
@@ -4136,6 +4174,7 @@ async function changeStatus(uid, status) {
     alert('পরিবর্তন করা যায়নি: ' + error.message);
   }
 }
+      
 async function assignOldMemberNumbers() {
   const button = $('#assignOldMemberNumbers');
 
