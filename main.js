@@ -3743,6 +3743,7 @@ async function deleteAdminFinanceRecord(kind, id) {
 }
 
 
+
 async function refreshAdmin() {
   try {
     const [
@@ -3781,51 +3782,51 @@ async function refreshAdmin() {
 
     $('#payAmount').value = monthlyDue || '';
 
-    
-let members = await Promise.all(
-  users
-    .filter(u =>
-      u.status === 'approved' &&
-      u.role !== 'admin'
-    )
-    .map(async u => {
-      const uid = u.uid || u.id;
-      let photoURL = u.photoURL || '/logo.png';
+    // অনুমোদিত সদস্যদের তালিকা
+    let members = await Promise.all(
+      users
+        .filter(u =>
+          u.status === 'approved' &&
+          u.role !== 'admin'
+        )
+        .map(async u => {
+          const uid = u.uid || u.id;
+          let photoURL = u.photoURL || '/logo.png';
 
-      try {
-        const photoSnap = await getDoc(
-          doc(db, 'memberPhotos', uid)
-        );
+          try {
+            const photoSnap = await getDoc(
+              doc(db, 'memberPhotos', uid)
+            );
 
-        if (photoSnap.exists()) {
-          const photoData =
-            photoSnap.data().photoData;
+            if (photoSnap.exists()) {
+              const photoData =
+                photoSnap.data().photoData;
 
-          if (photoData) {
-            photoURL = photoData;
+              if (photoData) {
+                photoURL = photoData;
+              }
+            }
+          } catch (photoError) {
+            console.error(
+              'ADMIN MEMBER PHOTO ERROR:',
+              uid,
+              photoError
+            );
           }
-        }
-      } catch (photoError) {
-        console.error(
-          'ADMIN MEMBER PHOTO ERROR:',
-          uid,
-          photoError
-        );
-      }
 
-      return {
-        ...u,
-        uid,
-        photoURL: photoURL || '/logo.png'
-      };
-    })
-);
+          return {
+            ...u,
+            uid,
+            photoURL: photoURL || '/logo.png'
+          };
+        })
+    );
 
-const pending = users.filter(
-  u => u.status === 'pending'
-);
+    const pending = users.filter(
+      u => u.status === 'pending'
+    );
 
-
+    // সদস্য সংখ্যা
     $('#memberCount').textContent =
       members.length.toLocaleString('bn-BD');
 
@@ -3834,40 +3835,44 @@ const pending = users.filter(
 
     $('#pendingCount').textContent =
       pending.length.toLocaleString('bn-BD');
-    
-const paymentSum = payments.reduce(
-  (s, x) => s + Number(x.amount || 0), 0
-);
+
+    // মোট জমা
+    const paymentSum = payments.reduce(
+      (s, x) => s + Number(x.amount || 0), 0
+    );
+
+    // মোট অনুদান
     const donationSum = donations.reduce(
       (s, x) => s + Number(x.amount || 0), 0
     );
 
+    // মোট খরচ
     const expenseSum = expenses.reduce(
       (s, x) => s + Number(x.amount || 0), 0
     );
 
-    // সদস্যদের দেখানোর জন্য সম্পূর্ণ পাবলিক আর্থিক সারাংশ
-const totalPayment = Number(paymentSum) || 0;
-const totalDonation = Number(donationSum) || 0;
-const totalExpense = Number(expenseSum) || 0;
+    // পাবলিক আর্থিক সারাংশ
+    const totalPayment = Number(paymentSum) || 0;
+    const totalDonation = Number(donationSum) || 0;
+    const totalExpense = Number(expenseSum) || 0;
 
-const totalIncome = totalPayment + totalDonation;
-const remainingBalance = totalIncome - totalExpense;
+    const totalIncome = totalPayment + totalDonation;
+    const remainingBalance = totalIncome - totalExpense;
 
-await setDoc(doc(db, 'publicFinance', 'summary'), {
-  paymentTotal: totalPayment,
-  donationTotal: totalDonation,
-  totalIncome: totalIncome,
-  expenseTotal: totalExpense,
-  balance: remainingBalance,
+    await setDoc(doc(db, 'publicFinance', 'summary'), {
+      paymentTotal: totalPayment,
+      donationTotal: totalDonation,
+      totalIncome: totalIncome,
+      expenseTotal: totalExpense,
+      balance: remainingBalance,
 
-  approvedMemberCount: members.filter(
-    u => u.role !== 'admin'
-  ).length,
+      approvedMemberCount: members.filter(
+        u => u.role !== 'admin'
+      ).length,
 
-  updatedAt: serverTimestamp(),
-  updatedBy: currentUser.uid
-});
+      updatedAt: serverTimestamp(),
+      updatedBy: currentUser.uid
+    });
 
     $('#donationTotal').textContent = money(donationSum);
     $('#expenseTotal').textContent = money(expenseSum);
@@ -3905,10 +3910,10 @@ await setDoc(doc(db, 'publicFinance', 'summary'), {
           const memberId = String(u.id || '');
 
           const photoURL =
-  typeof u.photoURL === 'string' &&
-  u.photoURL
-    ? u.photoURL
-    : '/logo.png';
+            typeof u.photoURL === 'string' &&
+            u.photoURL
+              ? u.photoURL
+              : '/logo.png';
 
           return `
             <div class="noticeitem">
@@ -3989,54 +3994,129 @@ await setDoc(doc(db, 'publicFinance', 'summary'), {
 
     // চাঁদা ও পেমেন্টের সদস্য তালিকা
     const options = members.map(u => `
-  <option value="${escapeHTML(u.id)}"
-    data-phone="${escapeHTML(u.phone || '')}"
-    data-name="${escapeHTML(u.fullName || u.name || '')}"
-    data-member-number="${escapeHTML(u.memberNumber || '')}"
-    data-address="${escapeHTML(u.address || '')}">
-    সদস্য নং ${escapeHTML(u.memberNumber || 'নেই')} —
-    ${escapeHTML(u.fullName || u.name || 'নাম নেই')} |
-    ${escapeHTML(u.phone || 'ফোন নেই')}
-  </option>
-`).join('');
+      <option value="${escapeHTML(u.id)}"
+        data-phone="${escapeHTML(u.phone || '')}"
+        data-name="${escapeHTML(u.fullName || u.name || '')}"
+        data-member-number="${escapeHTML(u.memberNumber || '')}"
+        data-address="${escapeHTML(u.address || '')}">
+        সদস্য নং ${escapeHTML(u.memberNumber || 'নেই')} —
+        ${escapeHTML(u.fullName || u.name || 'নাম নেই')} |
+        ${escapeHTML(u.phone || 'ফোন নেই')}
+      </option>
+    `).join('');
+
+    // সদস্য নির্বাচন বক্সে তালিকা বসানো
+    const dueSelect = $('#dueMember');
+    const paySelect = $('#payMember');
+
+    if (dueSelect) {
+      dueSelect.innerHTML =
+        '<option value="">সদস্য নির্বাচন করুন</option>' + options;
+    }
+
+    if (paySelect) {
+      paySelect.innerHTML =
+        '<option value="">সদস্য নির্বাচন করুন</option>' + options;
+    }
+
+    // সদস্যের তথ্য দেখানোর ফাংশন
+    function showMemberDetails(selectId, detailsId) {
+      const select = $(selectId);
+      const details = $(detailsId);
+
+      if (!select || !details) return;
+
+      const option = select.options[select.selectedIndex];
+
+      if (!select.value || !option) {
+        details.hidden = true;
+        details.innerHTML = '';
+        return;
+      }
+
+      details.hidden = false;
+
+      details.innerHTML = `
+        <b>সদস্য নম্বর:
+          ${escapeHTML(option.dataset.memberNumber || 'নেই')}
+        </b>
+        <p>নাম:
+          ${escapeHTML(option.dataset.name || 'নাম নেই')}
+        </p>
+        <p>ফোন:
+          ${escapeHTML(option.dataset.phone || 'নেই')}
+        </p>
+        <p>ঠিকানা:
+          ${escapeHTML(option.dataset.address || 'নেই')}
+        </p>
+      `;
+    }
+
+    // চাঁদা নির্ধারণের সদস্য
+    if (dueSelect) {
+      dueSelect.onchange = () =>
+        showMemberDetails(
+          '#dueMember',
+          '#dueMemberDetails'
+        );
+
+      showMemberDetails(
+        '#dueMember',
+        '#dueMemberDetails'
+      );
+    }
+
+    // চাঁদা জমা গ্রহণের সদস্য
+    if (paySelect) {
+      paySelect.onchange = () =>
+        showMemberDetails(
+          '#payMember',
+          '#payMemberDetails'
+        );
+
+      showMemberDetails(
+        '#payMember',
+        '#payMemberDetails'
+      );
+    }
 
     // আর্থিক হিসাব
-const dueSum = dues.reduce(
-  (s, x) => s + Number(x.amount || 0), 0
-);
+    const dueSum = dues.reduce(
+      (s, x) => s + Number(x.amount || 0), 0
+    );
 
-const report = `
-  <p>মোট নির্ধারিত চাঁদা: <b>${money(dueSum)}</b></p>
-  <p>মোট জমা: <b>${money(paymentSum)}</b></p>
-  <p>মোট অনুদান: <b>${money(donationSum)}</b></p>
-  <p>মোট খরচ: <b>${money(expenseSum)}</b></p>
-  <p>জমা ও অনুদান থেকে খরচ বাদে:
-    <b>${money(paymentSum + donationSum - expenseSum)}</b>
-  </p>
-`;
+    const report = `
+      <p>মোট নির্ধারিত চাঁদা: <b>${money(dueSum)}</b></p>
+      <p>মোট জমা: <b>${money(paymentSum)}</b></p>
+      <p>মোট অনুদান: <b>${money(donationSum)}</b></p>
+      <p>মোট খরচ: <b>${money(expenseSum)}</b></p>
+      <p>জমা ও অনুদান থেকে খরচ বাদে:
+        <b>${money(paymentSum + donationSum - expenseSum)}</b>
+      </p>
+    `;
 
-$('#financeReport').innerHTML = report;
-$('#financeReport2').innerHTML = report;
+    $('#financeReport').innerHTML = report;
+    $('#financeReport2').innerHTML = report;
 
-renderAdminFinanceRecords(
-  dues,
-  payments,
-  donations,
-  expenses
-);
+    renderAdminFinanceRecords(
+      dues,
+      payments,
+      donations,
+      expenses
+    );
 
-// নিয়ম-কানুন
-renderAdminRules(rules);
+    // নিয়ম-কানুন
+    renderAdminRules(rules);
 
-// গঠনতন্ত্র
-const constitutionItems =
-  await ensureDefaultConstitution(constitution);
+    // গঠনতন্ত্র
+    const constitutionItems =
+      await ensureDefaultConstitution(constitution);
 
-renderAdminConstitution(
-  sortByOrder(constitutionItems)
-);
+    renderAdminConstitution(
+      sortByOrder(constitutionItems)
+    );
 
-await loadAdminPaymentApplications();
+    await loadAdminPaymentApplications();
 
     if ($('#constitutionStatus')) {
       $('#constitutionStatus').value = constitutionStatus;
