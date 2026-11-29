@@ -3957,10 +3957,8 @@ document.querySelectorAll('[data-reject]').forEach(button => {
           button.disabled = true;
 
           try {
-            await updateDoc(doc(db, 'users', id), {
-              status: 'inactive'
-            });
-
+            await deactivateMember(id);
+              
             await refreshAdmin();
 
             alert('সদস্য নিষ্ক্রিয় করা হয়েছে।');
