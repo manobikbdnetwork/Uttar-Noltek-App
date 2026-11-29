@@ -2988,6 +2988,11 @@ async function adminView() {
           <h2 class="heading-green">মাসিক চাঁদা নির্ধারণ</h2>
           <label>সদস্য নির্বাচন</label>
           <select id="dueMember"></select>
+          <div id="dueMemberDetails"
+     class="noticeitem"
+     style="margin-top:10px;"
+     hidden>
+</div>
           <label>মাস</label>
           <input id="dueMonth" type="month">
           <label>চাঁদার পরিমাণ</label>
