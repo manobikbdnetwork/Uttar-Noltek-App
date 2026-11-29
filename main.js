@@ -2899,18 +2899,7 @@ async function adminView() {
           <h2 class="heading-blue">আর্থিক হিসাবের সংক্ষিপ্ত বিবরণ</h2>
           <div id="financeReport">লোড হচ্ছে...</div>
         </section>
-        <section class="panel">
-  <h2 class="heading-purple">আর্থিক রেকর্ড এডিট ও রিসিট</h2>
-  <p>চাঁদা, জমা, অনুদান ও খরচের তথ্য এখানে দেখা ও এডিট করা যাবে।</p>
-  <div id="adminFinanceRecords">আর্থিক রেকর্ড লোড হচ্ছে...</div>
-<section class="panel">
-  <h2 class="heading-blue">সদস্যদের পেমেন্ট আবেদন</h2>
-  <div id="adminPaymentApplications">
-    পেমেন্ট আবেদন লোড হচ্ছে...
-  </div>
-</section>
-</section>
-      </div>
+    </div>
 
       <div data-page="members" hidden>
         <section class="panel">
