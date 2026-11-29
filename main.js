@@ -1943,13 +1943,11 @@ async function memberView() {
     </main>
 
     ${bottomNavigation([
-      { id: 'home', icon: '⌂', label: 'হোম' },
-      { id: 'dues', icon: '৳', label: 'চাঁদা' },
-      { id: 'members', icon: '👥', label: 'সদস্য' },
-      { id: 'finance', icon: '🤲', label: 'হিসাব' },
-      { id: 'contact', icon: '☎', label: 'যোগাযোগ' }
-    ])}
-    ${footer()}`;
+  { id: 'dashboard', icon: '⌂', label: 'হোম' },
+  { id: 'finance', icon: '🤲', label: 'চাঁদা' },
+  { id: 'members', icon: '♙', label: 'সদস্য' },
+  { id: 'contact', icon: '☎', label: 'যোগাযোগ' }
+])}
 
   setupNavigation();
 
