@@ -4172,140 +4172,163 @@ document.querySelectorAll('[data-reject]').forEach(button => {
 }
 
 async function changeStatus(uid, status) {
-  try {
-    if (status === 'approved') {
-      const userRef = doc(db, 'users', uid);
-      const publicRef = doc(db, 'publicMembers', uid);
-      const sequenceRef = doc(db, 'publicMeta', 'memberSequence');
+  if (!uid) {
+    throw new Error('আবেদনকারীর ID পাওয়া যায়নি।');
+  }
 
-      await runTransaction(db, async transaction => {
-        const [
-          userSnap,
-          publicSnap,
-          sequenceSnap,
-          usersSnap,
-          publicMembersSnap
-        ] = await Promise.all([
-          transaction.get(userRef),
-          transaction.get(publicRef),
-          transaction.get(sequenceRef),
-          transaction.get(query(collection(db, 'users'))),
-          transaction.get(query(collection(db, 'publicMembers')))
-        ]);
+  if (!['approved', 'rejected'].includes(status)) {
+    throw new Error('ভুল সদস্যের অবস্থা নির্বাচন করা হয়েছে।');
+  }
 
-        if (!userSnap.exists()) {
-          throw new Error('সদস্যের তথ্য পাওয়া যায়নি।');
-        }
+  if (status === 'approved') {
+    const userRef = doc(db, 'users', uid);
+    const publicRef = doc(db, 'publicMembers', uid);
+    const sequenceRef = doc(db, 'publicMeta', 'memberSequence');
 
-        const userData = userSnap.data();
+    // Transaction-এর বাইরে সদস্যদের বর্তমান নম্বর পড়া
+    const [usersSnap, publicMembersSnap] = await Promise.all([
+      getDocs(collection(db, 'users')),
+      getDocs(collection(db, 'publicMembers'))
+    ]);
 
-        if (userData.role === 'admin') {
-          throw new Error('অ্যাডমিনকে সদস্য নম্বর দেওয়া হবে না।');
-        }
+    const usedNumbers = new Set();
 
-        const usedNumbers = new Set();
+    function addNumber(value) {
+      const number = Number(value);
 
-        function addNumber(value) {
-          const number = Number(value);
-
-          if (Number.isInteger(number) && number > 0) {
-            usedNumbers.add(number);
-          }
-        }
-
-        usersSnap.forEach(item => {
-          addNumber(item.data().memberNumber);
-        });
-
-        publicMembersSnap.forEach(item => {
-          addNumber(item.data().memberNumber);
-        });
-
-        let memberNumber =
-          userData.memberNumber ||
-          (publicSnap.exists()
-            ? publicSnap.data().memberNumber
-            : '');
-
-        let numberValue = Number(memberNumber);
-
-        if (
-          !memberNumber ||
-          !Number.isInteger(numberValue) ||
-          numberValue <= 0
-        ) {
-          numberValue = 1;
-
-          while (usedNumbers.has(numberValue)) {
-            numberValue++;
-          }
-
-          memberNumber = String(numberValue).padStart(3, '0');
-        }
-
-        usedNumbers.add(numberValue);
-
-        let lastNumber = sequenceSnap.exists()
-          ? Number(sequenceSnap.data().lastNumber || 0)
-          : 0;
-
-        if (!Number.isFinite(lastNumber) || lastNumber < 0) {
-          lastNumber = 0;
-        }
-
-        for (const number of usedNumbers) {
-          lastNumber = Math.max(lastNumber, number);
-        }
-
-        const approvedAt =
-          userData.approvedAt || serverTimestamp();
-
-        transaction.set(userRef, {
-          status: 'approved',
-          memberNumber,
-          approvedAt
-        }, { merge: true });
-
-        const publicData = {
-          ...userData,
-          status: 'approved',
-          role: userData.role || 'member',
-          memberNumber,
-          approvedAt
-        };
-
-        delete publicData.password;
-
-        transaction.set(publicRef, publicData, {
-          merge: true
-        });
-
-        transaction.set(sequenceRef, {
-          lastNumber,
-          updatedAt: serverTimestamp()
-        }, { merge: true });
-      });
-
-    } else {
-      await updateDoc(doc(db, 'users', uid), {
-        status
-      });
-
-      if (status !== 'approved') {
-        await setDoc(doc(db, 'publicMembers', uid), {
-          status
-        }, { merge: true });
+      if (Number.isInteger(number) && number > 0) {
+        usedNumbers.add(number);
       }
     }
 
-    alert('সদস্যের অবস্থা পরিবর্তন হয়েছে।');
-    await refreshAdmin();
+    usersSnap.forEach(item => {
+      addNumber(item.data().memberNumber);
+    });
 
-  } catch (error) {
-    console.error('MEMBER APPROVAL ERROR:', error);
-    alert('পরিবর্তন করা যায়নি: ' + error.message);
+    publicMembersSnap.forEach(item => {
+      addNumber(item.data().memberNumber);
+    });
+
+    function findFreeNumber(start = 1) {
+      let number = Math.max(1, Number(start) || 1);
+
+      while (usedNumbers.has(number)) {
+        number++;
+      }
+
+      return number;
+    }
+
+    // Transaction-এর ভিতরে শুধু Document Reference পড়া হবে
+    const memberNumber = await runTransaction(db, async transaction => {
+      const [userSnap, publicSnap, sequenceSnap] = await Promise.all([
+        transaction.get(userRef),
+        transaction.get(publicRef),
+        transaction.get(sequenceRef)
+      ]);
+
+      if (!userSnap.exists()) {
+        throw new Error('সদস্যের তথ্য পাওয়া যায়নি।');
+      }
+
+      const userData = userSnap.data();
+
+      if (userData.role === 'admin') {
+        throw new Error('অ্যাডমিনকে সদস্য নম্বর দেওয়া হবে না।');
+      }
+
+      const sequenceData = sequenceSnap.exists()
+        ? sequenceSnap.data()
+        : {};
+
+      const existingNumber =
+        userData.memberNumber ||
+        (publicSnap.exists()
+          ? publicSnap.data().memberNumber
+          : '');
+
+      let finalNumber;
+      let nextCandidate;
+
+      if (
+        existingNumber &&
+        Number.isInteger(Number(existingNumber)) &&
+        Number(existingNumber) > 0
+      ) {
+        // আগে থেকেই নম্বর থাকলে সেটি রাখা হবে
+        finalNumber = String(existingNumber).padStart(3, '0');
+
+        nextCandidate = findFreeNumber(
+          sequenceData.nextCandidate || 1
+        );
+
+      } else {
+        // নতুন সদস্যের জন্য প্রথম খালি নম্বর
+        const startNumber = sequenceData.nextCandidate || 1;
+
+        const numberValue = findFreeNumber(startNumber);
+
+        finalNumber = String(numberValue).padStart(3, '0');
+        nextCandidate = numberValue + 1;
+      }
+
+      const lastNumber = Math.max(
+        Number(sequenceData.lastNumber || 0),
+        Number(finalNumber)
+      );
+
+      const approvedAt =
+        userData.approvedAt || serverTimestamp();
+
+      transaction.set(userRef, {
+        status: 'approved',
+        memberNumber: finalNumber,
+        approvedAt
+      }, { merge: true });
+
+      const publicData = {
+        ...userData,
+        status: 'approved',
+        role: userData.role || 'member',
+        memberNumber: finalNumber,
+        approvedAt
+      };
+
+      delete publicData.password;
+
+      transaction.set(publicRef, publicData, {
+        merge: true
+      });
+
+      transaction.set(sequenceRef, {
+        lastNumber,
+        nextCandidate,
+        updatedAt: serverTimestamp()
+      }, { merge: true });
+
+      return finalNumber;
+    });
+
+    alert(
+      'সদস্য অনুমোদন হয়েছে। সদস্য নম্বর: ' + memberNumber
+    );
+
+  } else {
+    // আবেদন বাতিল
+    await updateDoc(doc(db, 'users', uid), {
+      status: 'rejected'
+    });
+
+    await setDoc(doc(db, 'publicMembers', uid), {
+      status: 'rejected'
+    }, { merge: true });
+
+    alert('সদস্যের আবেদন বাতিল করা হয়েছে।');
   }
+
+  await refreshAdmin();
 }
+
       
 async function assignOldMemberNumbers() {
   const button = $('#assignOldMemberNumbers');
