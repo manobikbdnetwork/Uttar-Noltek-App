@@ -3761,7 +3761,10 @@ const pending = users.filter(
 
     $('#pendingCount').textContent =
       pending.length.toLocaleString('bn-BD');
-
+    
+const paymentSum = payments.reduce(
+  (s, x) => s + Number(x.amount || 0), 0
+);
     const donationSum = donations.reduce(
       (s, x) => s + Number(x.amount || 0), 0
     );
@@ -3925,11 +3928,7 @@ await setDoc(doc(db, 'publicFinance', 'summary'), {
     $('#payMember').innerHTML =
       '<option value="">সদস্য নির্বাচন করুন</option>' + options;
 
-    // আর্থিক হিসাব
-    const paymentSum = payments.reduce(
-      (s, x) => s + Number(x.amount || 0), 0
-    );
-
+    // আর্থিক হিসাব  
     const dueSum = dues.reduce(
       (s, x) => s + Number(x.amount || 0), 0
     );
