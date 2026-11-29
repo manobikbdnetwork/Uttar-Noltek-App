@@ -5395,28 +5395,14 @@ if (publicVerifyUid) {
 
 async function syncMember16JoiningDate(adminUid) {
   try {
-    const adminSnap = await getDoc(
-      doc(db, 'users', adminUid)
-    );
-
-    if (
-      !adminSnap.exists() ||
-      adminSnap.data().role !== 'admin' ||
-      adminSnap.data().status !== 'approved'
-    ) {
-      return;
-    }
-
     const users = await getList('users');
 
     const member = users.find(item =>
-      item.status === 'approved' &&
-      item.role !== 'admin' &&
       Number(item.memberNumber) === 16
     );
 
     if (!member) {
-      console.warn('016 নম্বর সদস্য পাওয়া যায়নি।');
+      console.warn('016 নম্বর সদস্য users তালিকায় নেই।');
       return;
     }
 
@@ -5432,7 +5418,10 @@ async function syncMember16JoiningDate(adminUid) {
       member.joinDate;
 
     if (!joiningDate) {
-      console.warn('016 নম্বর সদস্যের আসল যোগদানের তারিখ নেই।');
+      console.warn(
+        '016 নম্বর সদস্যের users রেকর্ডেও joining date নেই।',
+        member
+      );
       return;
     }
 
@@ -5444,13 +5433,10 @@ async function syncMember16JoiningDate(adminUid) {
       { merge: true }
     );
 
-    console.log('016 নম্বর সদস্যের যোগদানের তারিখ আপডেট হয়েছে।');
+    console.log('016 নম্বর সদস্যের joining date কপি হয়েছে।');
 
   } catch (error) {
-    console.error(
-      'MEMBER 016 JOIN DATE SYNC ERROR:',
-      error
-    );
+    console.error('016 JOIN DATE SYNC ERROR:', error);
   }
 }
 
