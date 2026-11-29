@@ -65,9 +65,15 @@ function escapeHTML(value = '') {
     "'": '&#39;'
   })[c]);
 }
+
+function esc(value = '') {
+  return escapeHTML(value);
+}
+
 function logoHTML() {
   return `<img class="brandmark" src="${LOGO_URL}" alt="সংগঠনের লোগো">`;
 }
+  
 
 function formatPhone(value) {
   let p = value.replace(/[\s-]/g, '');
