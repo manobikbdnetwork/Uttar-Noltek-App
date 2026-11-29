@@ -1934,6 +1934,7 @@ async function memberView() {
           <h2 class="heading-blue">সংগঠনের আর্থিক সারাংশ</h2>
           <div class="tiles">
             <article><b id="memberDashboardCount">০</b><span>মোট সদস্য</span></article>
+            <article><b id="memberPaymentTotal">৳ ০</b><span>মোট জমা</span></article>
             <article><b id="memberDonationTotal">৳ ০</b><span>মোট অনুদান</span></article>
             <article><b id="memberExpenseTotal">৳ ০</b><span>মোট খরচ</span></article>
             <article><b id="memberBalanceTotal">৳ ০</b><span>অবশিষ্ট অর্থ</span></article>
@@ -2000,6 +2001,7 @@ async function memberView() {
         <section class="panel">
           <h2 class="heading-green">সংগঠনের আর্থিক সারাংশ</h2>
           <div class="tiles">
+          <article><b id="financePaymentTotal">৳ ০</b><span>মোট জমা</span></article>
             <article><b id="financeDonation">৳ ০</b><span>মোট অনুদান</span></article>
             <article><b id="financeExpense">৳ ০</b><span>মোট খরচ</span></article>
             <article><b id="financeBalance">৳ ০</b><span>অবশিষ্ট অর্থ</span></article>
