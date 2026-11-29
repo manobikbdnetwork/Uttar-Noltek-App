@@ -3495,6 +3495,7 @@ async function editAdminMember(uid) {
   }
 }
 
+
 function renderAdminFinanceRecords(
   dues,
   payments,
@@ -3526,7 +3527,7 @@ function renderAdminFinanceRecords(
   box.innerHTML = records.map(item => {
     const title =
       item.kind === 'dues'
-        ? item.memberPhone || item.memberUid || 'সদস্য'
+        ? item.memberName || 'নাম পাওয়া যায়নি'
         : item.kind === 'payments'
           ? item.memberName || item.memberPhone || 'সদস্য'
           : item.kind === 'donations'
@@ -3536,10 +3537,30 @@ function renderAdminFinanceRecords(
     return `
       <div class="noticeitem">
         <b>${escapeHTML(labels[item.kind])}</b>
+
         <p>${escapeHTML(title)}</p>
+
+        ${
+          item.kind === 'dues' || item.kind === 'payments'
+            ? `
+              <p>সদস্য নম্বর:
+                ${escapeHTML(
+                  item.kind === 'dues'
+                    ? item.memberNumber || item.memberId || 'নেই'
+                    : item.memberNumber || item.memberId || 'নেই'
+                )}
+              </p>
+              <p>মোবাইল:
+                ${escapeHTML(item.memberPhone || 'নেই')}
+              </p>
+            `
+            : ''
+        }
+
         <p>মাস / তারিখ:
           ${escapeHTML(item.month || item.date || '')}
         </p>
+
         <p>পরিমাণ: ${money(item.amount)}</p>
 
         ${
@@ -3595,99 +3616,6 @@ function renderAdminFinanceRecords(
 }
 
 
-async function editAdminFinanceRecord(kind, id) {
-  try {
-    const snap = await getDoc(doc(db, kind, id));
-
-    if (!snap.exists()) {
-      throw new Error('রেকর্ড পাওয়া যায়নি।');
-    }
-
-    const data = snap.data();
-    const updated = {};
-
-    if (kind === 'dues') {
-      const month = prompt('চাঁদার মাস:', data.month || '');
-      if (month === null) return;
-
-      const amount = prompt('চাঁদার পরিমাণ:', data.amount || '');
-      if (amount === null) return;
-
-      updated.month = month.trim();
-      updated.amount = Number(amount);
-
-    } else if (kind === 'payments') {
-      const month = prompt('জমার মাস:', data.month || '');
-      if (month === null) return;
-
-      const amount = prompt('জমার পরিমাণ:', data.amount || '');
-      if (amount === null) return;
-
-      const method = prompt(
-        'জমার মাধ্যম:',
-        data.method || 'নগদ'
-      );
-      if (method === null) return;
-
-      updated.month = month.trim();
-      updated.amount = Number(amount);
-      updated.method = method.trim();
-
-    } else if (kind === 'donations') {
-      const donor = prompt('দাতার নাম:', data.donor || '');
-      if (donor === null) return;
-
-      const amount = prompt('অনুদানের পরিমাণ:', data.amount || '');
-      if (amount === null) return;
-
-      const purpose = prompt(
-        'অনুদানের উদ্দেশ্য:',
-        data.purpose || ''
-      );
-      if (purpose === null) return;
-
-      updated.donor = donor.trim();
-      updated.amount = Number(amount);
-      updated.purpose = purpose.trim();
-
-    } else if (kind === 'expenses') {
-      const purpose = prompt(
-        'খরচের বিবরণ:',
-        data.purpose || ''
-      );
-      if (purpose === null) return;
-
-      const amount = prompt('খরচের পরিমাণ:', data.amount || '');
-      if (amount === null) return;
-
-      const date = prompt('খরচের তারিখ (YYYY-MM-DD):', data.date || '');
-      if (date === null) return;
-
-      updated.purpose = purpose.trim();
-      updated.amount = Number(amount);
-      updated.date = date.trim();
-    }
-
-    if (
-      !Number.isFinite(updated.amount) ||
-      updated.amount <= 0
-    ) {
-      throw new Error('সঠিক টাকার পরিমাণ দিন।');
-    }
-
-    updated.updatedAt = serverTimestamp();
-    updated.updatedBy = currentUser.uid;
-
-    await updateDoc(doc(db, kind, id), updated);
-
-    alert('আর্থিক রেকর্ড আপডেট হয়েছে।');
-
-    await refreshAdmin();
-
-  } catch (error) {
-    alert('এডিট করা যায়নি: ' + error.message);
-  }
-}
 async function deleteAdminFinanceRecord(kind, id) {
   if (!confirm('এই রিসিট এবং সংশ্লিষ্ট আবেদন মুছে ফেলতে চান?')) {
     return;
