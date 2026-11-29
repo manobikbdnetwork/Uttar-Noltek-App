@@ -3984,17 +3984,16 @@ await setDoc(doc(db, 'publicFinance', 'summary'), {
 
     // চাঁদা ও পেমেন্টের সদস্য তালিকা
     const options = members.map(u => `
-      <option value="${escapeHTML(u.id)}"
-        data-phone="${escapeHTML(u.phone || '')}">
-        ${escapeHTML(u.phone || u.id)}
-      </option>
-    `).join('');
-
-    $('#dueMember').innerHTML =
-      '<option value="">সদস্য নির্বাচন করুন</option>' + options;
-
-    $('#payMember').innerHTML =
-      '<option value="">সদস্য নির্বাচন করুন</option>' + options;
+  <option value="${escapeHTML(u.id)}"
+    data-phone="${escapeHTML(u.phone || '')}"
+    data-name="${escapeHTML(u.fullName || u.name || '')}"
+    data-member-number="${escapeHTML(u.memberNumber || '')}"
+    data-address="${escapeHTML(u.address || '')}">
+    সদস্য নং ${escapeHTML(u.memberNumber || 'নেই')} —
+    ${escapeHTML(u.fullName || u.name || 'নাম নেই')} |
+    ${escapeHTML(u.phone || 'ফোন নেই')}
+  </option>
+`).join('');
 
     // আর্থিক হিসাব  
     const dueSum = dues.reduce(
