@@ -736,7 +736,6 @@ function rejectedView() {
         <h2 class="heading-red">আবেদন অনুমোদিত হয়নি</h2>
         <p>বিস্তারিত জানতে সংগঠনের অ্যাডমিনের সঙ্গে যোগাযোগ করুন।</p>
       </section>
-      ${contactHTML()}
     </main>
     ${footer()}`;
 
