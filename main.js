@@ -2840,24 +2840,6 @@ bindLogout();
 
 async function adminView() {
   const menuItems = [
-
-    async function memberView() {
-  // Firestore থেকে সর্বশেষ বিকাশ নম্বর লোড
-  const bkashDisplay = document.getElementById('memberBkashNumber');
-
-  if (bkashDisplay) {
-    try {
-      const snap = await getDoc(doc(db, 'publicFinance', 'settings'));
-
-      if (snap.exists() && snap.data().bkashNumber) {
-        bkashDisplay.textContent = snap.data().bkashNumber;
-      }
-    } catch (error) {
-      console.error('BKASH NUMBER LOAD ERROR:', error);
-    }
-  }
-
-  // memberView() ফাংশনের আগের বাকি কোড এখানে থাকবে
     { id: 'dashboard', icon: '⌂', label: 'ড্যাশবোর্ড' },
     { id: 'members', icon: '♙', label: 'সদস্য ও আবেদন' },
     { id: 'idcards', icon: '🪪', label: 'সদস্য আইডি কার্ড' },
