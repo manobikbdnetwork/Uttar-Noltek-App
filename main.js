@@ -4389,13 +4389,13 @@ async function loadMemberPaymentApplications() {
           </div>
         `).join('')
       : 'এখনো কোনো পেমেন্ট আবেদন করা হয়নি।';
-
   } catch (error) {
     console.error('MEMBER PAYMENT APPLICATION LOAD:', error);
     box.textContent = 'আবেদনের তথ্য লোড করা যায়নি।';
   }
+}
 
-function setupMemberPaymentApplications() {
+  function setupMemberPaymentApplications() {
   const trxButton = document.getElementById('showTrxForm');
   const noTrxButton = document.getElementById('showNoTrxForm');
   const form = document.getElementById('paymentApplicationForm');
