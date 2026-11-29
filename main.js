@@ -3995,39 +3995,39 @@ await setDoc(doc(db, 'publicFinance', 'summary'), {
   </option>
 `).join('');
 
-    // আর্থিক হিসাব  
-    const dueSum = dues.reduce(
-      (s, x) => s + Number(x.amount || 0), 0
-    );
+    // আর্থিক হিসাব
+const dueSum = dues.reduce(
+  (s, x) => s + Number(x.amount || 0), 0
+);
 
-    const report = `
-      <p>মোট নির্ধারিত চাঁদা: <b>${money(dueSum)}</b></p>
-      <p>মোট জমা: <b>${money(paymentSum)}</b></p>
-      <p>মোট অনুদান: <b>${money(donationSum)}</b></p>
-      <p>মোট খরচ: <b>${money(expenseSum)}</b></p>
-      <p>জমা ও অনুদান থেকে খরচ বাদে:
-        <b>${money(paymentSum + donationSum - expenseSum)}</b>
-      </p>
-    `;
+const report = `
+  <p>মোট নির্ধারিত চাঁদা: <b>${money(dueSum)}</b></p>
+  <p>মোট জমা: <b>${money(paymentSum)}</b></p>
+  <p>মোট অনুদান: <b>${money(donationSum)}</b></p>
+  <p>মোট খরচ: <b>${money(expenseSum)}</b></p>
+  <p>জমা ও অনুদান থেকে খরচ বাদে:
+    <b>${money(paymentSum + donationSum - expenseSum)}</b>
+  </p>
+`;
 
-    $('#financeReport').innerHTML = report;
-    $('#financeReport2').innerHTML = report;
+$('#financeReport').innerHTML = report;
+$('#financeReport2').innerHTML = report;
 
-    renderAdminFinanceRecords(
-      dues,
-      payments,
-      donations,
-      expenses
-    );
+renderAdminFinanceRecords(
+  dues,
+  payments,
+  donations,
+  expenses
+);
 
-    // নিয়ম-কানুন
-    renderAdminRules(rules);
+// নিয়ম-কানুন
+renderAdminRules(rules);
 
-    // গঠনতন্ত্র
-    const constitutionItems =
-      await ensureDefaultConstitution(constitution);
+// গঠনতন্ত্র
+const constitutionItems =
+  await ensureDefaultConstitution(constitution);
 
-    renderAdminConstitution(
+renderAdminConstitution(
   sortByOrder(constitutionItems)
 );
 
