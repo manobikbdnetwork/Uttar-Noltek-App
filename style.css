@@ -1240,3 +1240,36 @@ footer {
 .payment-application button:active {
   opacity: .85;
 }
+/* Payment application buttons */
+#showTrxForm,
+#showNoTrxForm {
+  display: block;
+  width: 100%;
+  min-height: 54px;
+  margin: 12px 0;
+  padding: 14px 18px;
+  border-radius: 15px;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: .2px;
+  box-shadow: 0 5px 14px rgba(15, 75, 130, .13);
+  transition: transform .2s, box-shadow .2s;
+}
+
+#showTrxForm {
+  color: #fff;
+  background: linear-gradient(135deg, #07549a, #1685d4);
+  border: 1px solid #07549a;
+}
+
+#showNoTrxForm {
+  color: #07549a;
+  background: #edf6ff;
+  border: 1px solid #9bcaf2;
+}
+
+#showTrxForm:active,
+#showNoTrxForm:active {
+  transform: scale(.98);
+}
+
