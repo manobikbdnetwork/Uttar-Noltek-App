@@ -1942,12 +1942,12 @@ async function memberView() {
       <div data-page="contact" hidden>${contactHTML()}</div>
     </main>
 
-    ${bottomNavigation([
-  { id: 'dashboard', icon: '⌂', label: 'হোম' },
-  { id: 'finance', icon: '🤲', label: 'চাঁদা' },
-  { id: 'members', icon: '♙', label: 'সদস্য' },
-  { id: 'contact', icon: '☎', label: 'যোগাযোগ' }
-])}
+        ${bottomNavigation([
+      { id: 'home', icon: '⌂', label: 'হোম' },
+      { id: 'dues', icon: '🤲', label: 'চাঁদা' },
+      { id: 'members', icon: '♙', label: 'সদস্য' },
+      { id: 'contact', icon: '☎', label: 'যোগাযোগ' }
+    ])}
   `;
 
   setupNavigation();
