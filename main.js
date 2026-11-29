@@ -74,11 +74,17 @@ function esc(value = '') {
 function dateText(value) {
   if (!value) return 'তথ্য নেই';
 
-  const date = value.toDate
-    ? value.toDate()
-    : new Date(value);
+  let date;
 
-  if (Number.isNaN(date.getTime())) {
+  try {
+    date = value.toDate
+      ? value.toDate()
+      : new Date(value);
+  } catch (error) {
+    return 'তথ্য নেই';
+  }
+
+  if (!(date instanceof Date) || isNaN(date.getTime())) {
     return 'তথ্য নেই';
   }
 
