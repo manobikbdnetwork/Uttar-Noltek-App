@@ -4376,20 +4376,6 @@ async function loadMemberPaymentApplications() {
     console.error('MEMBER PAYMENT APPLICATION LOAD:', error);
     box.textContent = 'আবেদনের তথ্য লোড করা যায়নি।';
   }
-}  // অ্যাডমিনের সংরক্ষিত বিকাশ নম্বর সদস্যদের পাতায় দেখান
-  const bkashDisplay = document.getElementById('memberBkashNumber');
-
-  if (bkashDisplay) {
-    getDoc(doc(db, 'publicFinance', 'settings'))
-      .then(snap => {
-        if (snap.exists() && snap.data().bkashNumber) {
-          bkashDisplay.textContent = snap.data().bkashNumber;
-        }
-      })
-      .catch(error => {
-        console.error('BKASH NUMBER LOAD ERROR:', error);
-      });
-  }
 
 function setupMemberPaymentApplications() {
   const trxButton = document.getElementById('showTrxForm');
