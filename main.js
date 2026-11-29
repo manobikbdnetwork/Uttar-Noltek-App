@@ -3419,10 +3419,10 @@ const pending = users.filter(
           const memberId = String(u.id || '');
 
           const photoURL =
-            typeof u.photoURL === 'string' &&
-            u.photoURL.startsWith('https://')
-              ? u.photoURL
-              : '/logo.png';
+  typeof u.photoURL === 'string' &&
+  u.photoURL
+    ? u.photoURL
+    : '/logo.png';
 
           return `
             <div class="noticeitem">
