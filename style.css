@@ -1190,3 +1190,53 @@ footer {
   filter:blur(1px);
   pointer-events:none;
 }
+
+/* সদস্যের চাঁদা আবেদন ডিজাইন */
+.payment-application {
+  background: #fff;
+  border: 1px solid #dce7f5;
+  border-radius: 16px;
+  padding: 16px;
+  margin: 14px 0;
+  box-shadow: 0 4px 14px rgba(15, 55, 100, .08);
+}
+
+.payment-application h3 {
+  color: #123d70;
+  font-size: 18px;
+  margin: 0 0 14px;
+}
+
+.payment-application label {
+  display: block;
+  color: #263d59;
+  font-weight: 600;
+  margin: 12px 0 6px;
+}
+
+.payment-application input,
+.payment-application select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  border: 1px solid #cbd9e9;
+  border-radius: 10px;
+  background: #f8fbff;
+  font-size: 15px;
+}
+
+.payment-application button {
+  width: 100%;
+  border: 0;
+  border-radius: 10px;
+  padding: 13px;
+  margin-top: 12px;
+  background: #174f91;
+  color: #fff;
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.payment-application button:active {
+  opacity: .85;
+}
