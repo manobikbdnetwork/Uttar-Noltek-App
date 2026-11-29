@@ -4221,6 +4221,338 @@ function selectedMember(selector) {
   };
 }
 
+/* MEMBER PAYMENT APPLICATION SYSTEM */
+
+async function loadMemberPaymentApplications() {
+  const box = document.getElementById('myPaymentApplications');
+  if (!box) return;
+
+  try {
+    const applications = await getList(
+      'paymentApplications',
+      [where('memberUid', '==', currentUser.uid)]
+    );
+
+    const statusText = {
+      pending: 'যাচাইয়ের অপেক্ষায়',
+      approved: 'অনুমোদিত',
+      rejected: 'বাতিল'
+    };
+
+    applications.sort((a, b) => {
+      const at = a.createdAt?.toMillis?.() || 0;
+      const bt = b.createdAt?.toMillis?.() || 0;
+      return bt - at;
+    });
+
+    box.innerHTML = applications.length
+      ? applications.map(item => `
+          <div class="noticeitem">
+            <b>আবেদন: ${escapeHTML(item.method || '')}</b>
+            <p>পরিমাণ: ${money(item.amount)}</p>
+            <p>তারিখ: ${escapeHTML(item.date || '')}</p>
+            <p>অবস্থা:
+              <strong>${escapeHTML(statusText[item.status] || item.status || '')}</strong>
+            </p>
+            ${item.receiptNo
+              ? `<p>রশিদ নম্বর: ${escapeHTML(item.receiptNo)}</p>`
+              : ''}
+            ${item.status === 'rejected' && item.adminNote
+              ? `<p>কারণ: ${escapeHTML(item.adminNote)}</p>`
+              : ''}
+          </div>
+        `).join('')
+      : 'এখনো কোনো পেমেন্ট আবেদন করা হয়নি।';
+
+  } catch (error) {
+    console.error('MEMBER PAYMENT APPLICATION LOAD:', error);
+    box.textContent = 'আবেদনের তথ্য লোড করা যায়নি।';
+  }
+}
+
+function setupMemberPaymentApplications() {
+  const trxButton = document.getElementById('showTrxForm');
+  const noTrxButton = document.getElementById('showNoTrxForm');
+  const form = document.getElementById('paymentApplicationForm');
+  const submitButton = document.getElementById('submitPaymentApplication');
+  const message = document.getElementById('applicationMessage');
+
+  if (!trxButton || !noTrxButton || !form || !submitButton) return;
+
+  let applicationMode = '';
+
+  function openApplicationForm(mode) {
+    applicationMode = mode;
+    form.hidden = false;
+
+    document.getElementById('trxField').hidden = mode !== 'trx';
+    document.getElementById('lastFourField').hidden = mode !== 'no-trx';
+
+    message.textContent = '';
+    form.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  trxButton.onclick = () => openApplicationForm('trx');
+  noTrxButton.onclick = () => openApplicationForm('no-trx');
+
+  const copyButton = document.getElementById('copyBkashNumber');
+
+  if (copyButton) {
+    copyButton.onclick = async () => {
+      const number = document.getElementById('memberBkashNumber')
+        ?.textContent.trim();
+
+      if (!number) return;
+
+      try {
+        await navigator.clipboard.writeText(number);
+        copyButton.textContent = 'নম্বর কপি হয়েছে';
+      } catch (error) {
+        alert('নম্বর কপি করা যায়নি। নম্বরটি হাতে কপি করুন।');
+      }
+    };
+  }
+
+  submitButton.onclick = async () => {
+    try {
+      const amount = Number(
+        document.getElementById('applicationAmount').value
+      );
+      const date = document.getElementById('applicationDate').value;
+      const method = document.getElementById('applicationMethod').value;
+      const trxId = document.getElementById('applicationTrxId').value.trim();
+      const lastFour = document.getElementById('applicationLastFour').value.trim();
+
+      if (!Number.isFinite(amount) || amount <= 0) {
+        throw new Error('সঠিক টাকার পরিমাণ লিখুন।');
+      }
+
+      if (!date) {
+        throw new Error('টাকা পাঠানোর তারিখ নির্বাচন করুন।');
+      }
+
+      if (!method) {
+        throw new Error('পেমেন্ট মাধ্যম নির্বাচন করুন।');
+      }
+
+      if (applicationMode === 'trx' && !trxId) {
+        throw new Error('TrxID লিখুন।');
+      }
+
+      if (applicationMode === 'no-trx' && !/^\d{4}$/.test(lastFour)) {
+        throw new Error('পাঠানো নম্বরের শেষ ৪টি সংখ্যা লিখুন।');
+      }
+
+      if (!applicationMode) {
+        throw new Error('আগে আবেদন পদ্ধতি নির্বাচন করুন।');
+      }
+
+      submitButton.disabled = true;
+      message.textContent = 'আবেদন জমা হচ্ছে...';
+
+      await addDoc(collection(db, 'paymentApplications'), {
+        memberUid: currentUser.uid,
+        memberName: profile.fullName || profile.name || currentUser.displayName || '',
+        memberPhone: profile.phone || currentUser.phoneNumber || '',
+        amount,
+        date,
+        method,
+        applicationType: applicationMode,
+        trxId: applicationMode === 'trx' ? trxId : '',
+        senderLastFour: applicationMode === 'no-trx' ? lastFour : '',
+        status: 'pending',
+        createdAt: serverTimestamp()
+      });
+
+      message.textContent =
+        'আবেদন জমা হয়েছে। অ্যাডমিন যাচাই করার পর টাকা হিসাবে যোগ হবে।';
+
+      document.getElementById('applicationAmount').value = '';
+      document.getElementById('applicationDate').value = '';
+      document.getElementById('applicationTrxId').value = '';
+      document.getElementById('applicationLastFour').value = '';
+
+      await loadMemberPaymentApplications();
+
+    } catch (error) {
+      console.error('PAYMENT APPLICATION ERROR:', error);
+      message.textContent = 'আবেদন জমা হয়নি: ' + error.message;
+    } finally {
+      submitButton.disabled = false;
+    }
+  };
+
+  loadMemberPaymentApplications();
+}
+
+/* ADMIN PAYMENT APPLICATION REVIEW */
+
+async function loadAdminPaymentApplications() {
+  const box = document.getElementById('adminPaymentApplications');
+  if (!box) return;
+
+  try {
+    const applications = await getList('paymentApplications');
+
+    applications.sort((a, b) => {
+      const at = a.createdAt?.toMillis?.() || 0;
+      const bt = b.createdAt?.toMillis?.() || 0;
+      return bt - at;
+    });
+
+    box.innerHTML = applications.length
+      ? applications.map(item => `
+          <div class="noticeitem">
+            <b>${escapeHTML(item.memberName || 'সদস্য')}</b>
+            <p>মোবাইল: ${escapeHTML(item.memberPhone || '')}</p>
+            <p>পরিমাণ: ${money(item.amount)}</p>
+            <p>তারিখ: ${escapeHTML(item.date || '')}</p>
+            <p>মাধ্যম: ${escapeHTML(item.method || '')}</p>
+            <p>আবেদন:
+              ${item.applicationType === 'trx'
+                ? 'TrxID দিয়ে'
+                : 'TrxID ছাড়া'}
+            </p>
+            ${item.trxId
+              ? `<p>TrxID: ${escapeHTML(item.trxId)}</p>`
+              : ''}
+            ${item.senderLastFour
+              ? `<p>পাঠানো নম্বরের শেষ ৪ সংখ্যা: ${escapeHTML(item.senderLastFour)}</p>`
+              : ''}
+            <p>অবস্থা: ${item.status === 'pending'
+              ? 'অপেক্ষমাণ'
+              : item.status === 'approved'
+                ? 'অনুমোদিত'
+                : 'বাতিল'}</p>
+            ${item.status === 'pending' ? `
+              <button class="primary"
+                data-approve-payment-app="${escapeHTML(item.id)}">
+                অনুমোদন ও টাকা জমা
+              </button>
+              <button class="danger-btn"
+                data-reject-payment-app="${escapeHTML(item.id)}">
+                আবেদন বাতিল
+              </button>
+            ` : ''}
+          </div>
+        `).join('')
+      : 'কোনো পেমেন্ট আবেদন নেই।';
+
+    box.querySelectorAll('[data-approve-payment-app]').forEach(button => {
+      button.onclick = async () => {
+        if (!confirm('যাচাই করে এই আবেদন অনুমোদন ও টাকা জমা করতে চান?')) {
+          return;
+        }
+
+        button.disabled = true;
+
+        try {
+          await reviewPaymentApplication(
+            button.dataset.approvePaymentApp,
+            'approved'
+          );
+          alert('আবেদন অনুমোদিত হয়েছে। টাকা জমা ও রশিদ তৈরি হয়েছে।');
+          await refreshAdmin();
+        } catch (error) {
+          alert('অনুমোদন করা যায়নি: ' + error.message);
+          button.disabled = false;
+        }
+      };
+    });
+
+    box.querySelectorAll('[data-reject-payment-app]').forEach(button => {
+      button.onclick = async () => {
+        const note = prompt('বাতিলের কারণ লিখুন:');
+        if (note === null) return;
+
+        button.disabled = true;
+
+        try {
+          await reviewPaymentApplication(
+            button.dataset.rejectPaymentApp,
+            'rejected',
+            note.trim()
+          );
+          alert('আবেদন বাতিল করা হয়েছে।');
+          await refreshAdmin();
+        } catch (error) {
+          alert('বাতিল করা যায়নি: ' + error.message);
+          button.disabled = false;
+        }
+      };
+    });
+
+  } catch (error) {
+    console.error('ADMIN PAYMENT APPLICATION LOAD:', error);
+    box.textContent = 'আবেদন লোড করা যায়নি: ' + error.message;
+  }
+}
+
+async function reviewPaymentApplication(id, decision, adminNote = '') {
+  if (!['approved', 'rejected'].includes(decision)) {
+    throw new Error('ভুল সিদ্ধান্ত নির্বাচন করা হয়েছে।');
+  }
+
+  const applicationRef = doc(db, 'paymentApplications', id);
+  const paymentRef = doc(db, 'payments', 'app_' + id);
+
+  await runTransaction(db, async transaction => {
+    const applicationSnap = await transaction.get(applicationRef);
+
+    if (!applicationSnap.exists()) {
+      throw new Error('আবেদন পাওয়া যায়নি।');
+    }
+
+    const application = applicationSnap.data();
+
+    if (application.status !== 'pending') {
+      throw new Error('এই আবেদন আগে যাচাই করা হয়েছে।');
+    }
+
+    if (decision === 'rejected') {
+      transaction.update(applicationRef, {
+        status: 'rejected',
+        adminNote,
+        reviewedAt: serverTimestamp(),
+        reviewedBy: currentUser.uid
+      });
+      return;
+    }
+
+    const existingPayment = await transaction.get(paymentRef);
+
+    if (existingPayment.exists()) {
+      throw new Error('এই আবেদনের টাকা আগে জমা হয়েছে।');
+    }
+
+    const receiptNo =
+      'UNSKS-' + paymentRef.id.slice(-10).toUpperCase();
+
+    transaction.set(paymentRef, {
+      memberUid: application.memberUid,
+      memberName: application.memberName || '',
+      memberId: String(application.memberUid).slice(0, 10).toUpperCase(),
+      memberPhone: application.memberPhone || '',
+      month: String(application.date || '').slice(0, 7),
+      date: application.date || '',
+      amount: Number(application.amount),
+      method: application.method || '',
+      status: 'approved',
+      receiptNo,
+      applicationId: id,
+      createdAt: serverTimestamp(),
+      createdBy: currentUser.uid
+    });
+
+    transaction.update(applicationRef, {
+      status: 'approved',
+      receiptNo,
+      reviewedAt: serverTimestamp(),
+      reviewedBy: currentUser.uid
+    });
+  });
+}
+
 async function saveDue() {
   try {
     const member = selectedMember('#dueMember');
