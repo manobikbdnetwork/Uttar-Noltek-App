@@ -3760,7 +3760,12 @@ async function refreshAdmin() {
     const pending = users.filter(
       u => u.status === 'pending'
     );
-
+    
+const inactiveMembers = users.filter(
+  u => u.status === 'inactive' &&
+       u.role !== 'admin'
+);
+    
     // সদস্য সংখ্যা
     $('#memberCount').textContent =
       members.length.toLocaleString('bn-BD');
