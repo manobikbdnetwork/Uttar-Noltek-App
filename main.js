@@ -3878,29 +3878,29 @@ async function refreshAdmin() {
     $('#expenseTotal').textContent = money(expenseSum);
 
     // নতুন সদস্য আবেদন
-    
+
 $('#applicationList').innerHTML = pending.length
   ? pending.map(u => {
-      const applicantId = u.uid || u.id || '';
-
+      const applicantId = u.id || u.uid || '';
       return `
         <div class="applicant">
-          <span>${escapeHTML(u.phone || '')}</span>
-          <span>
+          <div style="line-height:1.9;padding:8px 0;">
+            <b>নাম: ${escapeHTML(u.fullName || u.name || 'নাম পাওয়া যায়নি')}</b>
+            <p>ইমেইল: ${escapeHTML(u.email || 'নেই')}</p>
+            <p>মোবাইল: ${escapeHTML(u.phone || 'নেই')}</p>
+            <p>ঠিকানা: ${escapeHTML(u.address || 'নেই')}</p>
+            <p>আবেদন: অনুমোদনের অপেক্ষায়</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button
               data-approve="${escapeHTML(applicantId)}"
               ${!applicantId ? 'disabled' : ''}
-            >
-              অনুমোদন
-            </button>
-
+            >অনুমোদন</button>
             <button
               data-reject="${escapeHTML(applicantId)}"
               ${!applicantId ? 'disabled' : ''}
-            >
-              বাতিল
-            </button>
-          </span>
+            >বাতিল</button>
+          </div>
         </div>
       `;
     }).join('')
