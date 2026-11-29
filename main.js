@@ -2014,87 +2014,258 @@ async function memberView() {
 
       
 <div data-page="dues" hidden>
-  <section class="panel" style="background:#fff;border:1px solid #d8e7f5;border-radius:16px">
-    <div style="text-align:center">
-      <img src="/logo.png" alt="সংগঠনের লোগো"
-        style="width:75px;height:75px;object-fit:contain">
-      <h2 style="color:#07549a">উত্তর নলটেক সমাজ কল্যাণ সংগঠন</h2>
-      <b style="color:#07549a">একতাই শক্তি</b>
+  <style>
+    .un-dues-page {
+      color: #173b5e;
+      padding-bottom: 15px;
+    }
+    .un-dues-page * {
+      box-sizing: border-box;
+    }
+    .un-dues-header {
+      background: linear-gradient(135deg,#063b70,#087ac1);
+      color: white;
+      padding: 20px 16px;
+      border-radius: 0 0 22px 22px;
+      text-align: center;
+      box-shadow: 0 5px 18px #07549a30;
+    }
+    .un-dues-header h2 {
+      color: white;
+      margin: 0;
+      font-size: 23px;
+    }
+    .un-dues-card {
+      background: white;
+      border: 1px solid #d8e7f5;
+      border-radius: 18px;
+      padding: 18px;
+      margin: 15px 0;
+      box-shadow: 0 5px 18px rgba(7,84,154,.08);
+    }
+    .un-dues-brand {
+      text-align: center;
+      padding: 12px 5px 18px;
+    }
+    .un-dues-brand img {
+      width: 82px;
+      height: 82px;
+      object-fit: contain;
+      padding: 5px;
+      background: white;
+      border-radius: 18px;
+      border: 1px solid #d8e7f5;
+    }
+    .un-dues-brand h3 {
+      color: #07549a;
+      margin: 10px 0 3px;
+      font-size: 19px;
+    }
+    .un-dues-brand strong {
+      color: #1685d4;
+    }
+    .un-dues-heading {
+      color: #07549a;
+      font-size: 18px;
+      font-weight: 800;
+      border-bottom: 2px solid #e1effb;
+      padding-bottom: 10px;
+      margin: 0 0 14px;
+    }
+    .un-bkash-card {
+      background: linear-gradient(135deg,#07549a,#1685d4);
+      color: white;
+      text-align: center;
+      border-radius: 18px;
+      padding: 22px 16px;
+      margin: 15px 0;
+      box-shadow: 0 7px 18px #07549a30;
+    }
+    .un-bkash-card h3 {
+      color: white;
+      margin: 0 0 12px;
+      font-size: 17px;
+    }
+    .un-bkash-number {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: .5px;
+      margin: 10px 0 17px;
+    }
+    .un-copy-btn {
+      width: 100%;
+      min-height: 48px;
+      border: 0;
+      border-radius: 12px;
+      background: white;
+      color: #07549a;
+      font-weight: 800;
+      font-size: 15px;
+    }
+    .un-instruction {
+      background: #edf6ff;
+      border: 1px solid #c9e3fa;
+      border-left: 5px solid #1685d4;
+      padding: 15px;
+      border-radius: 13px;
+      line-height: 1.8;
+      margin: 12px 0;
+    }
+    .un-pay-choice {
+      display: block;
+      width: 100%;
+      min-height: 58px;
+      margin: 12px 0;
+      padding: 14px;
+      border-radius: 14px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .un-pay-choice.trx {
+      background: linear-gradient(135deg,#07549a,#1685d4);
+      color: white;
+      border: 0;
+      box-shadow: 0 5px 13px #07549a30;
+    }
+    .un-pay-choice.no-trx {
+      background: #edf6ff;
+      color: #07549a;
+      border: 2px solid #1685d4;
+    }
+    .un-application-form {
+      background: #f5faff;
+      border: 1px solid #c9e3fa;
+      padding: 15px;
+      border-radius: 14px;
+      margin-top: 16px;
+    }
+    .un-application-form label {
+      color: #07549a;
+    }
+    .un-submit-btn {
+      width: 100%;
+      min-height: 50px;
+      margin-top: 16px;
+      color: white;
+      background: linear-gradient(135deg,#07549a,#1685d4);
+      border: 0;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 800;
+    }
+    .un-dues-page [hidden] {
+      display: none !important;
+    }
+  </style>
+
+  <div class="un-dues-page">
+
+    <div class="un-dues-header">
+      <h2>চাঁদা</h2>
+      <small>সদস্য চাঁদা ও পেমেন্ট ব্যবস্থাপনা</small>
     </div>
 
-    <h2 style="color:#07549a">চাঁদা</h2>
-    <div id="myDues">লোড হচ্ছে...</div>
-  </section>
-
-  <section class="panel" style="background:#fff;border:1px solid #d8e7f5;border-radius:16px">
-    <h3 style="color:#07549a">বিকাশ পার্সোনাল নম্বর</h3>
-    <h2 id="memberBkashNumber">+880 1315-042519</h2>
-    <button class="primary" type="button" id="copyBkashNumber">
-      নম্বর কপি করুন
-    </button>
-  </section>
-
-  <section class="panel">
-    <h3 style="color:#07549a">পেমেন্ট আবেদন</h3>
-    <p>টাকা পাঠানোর পর নিচের যেকোনো একটি পদ্ধতিতে আবেদন করুন। যাচাই না হওয়া পর্যন্ত চাঁদার হিসাবে টাকা যোগ হবে না।</p>
-
-    <button class="primary" type="button" id="showTrxForm">
-      TrxID দিয়ে আবেদন
-    </button>
-    <button class="secondary" type="button" id="showNoTrxForm">
-      TrxID ছাড়া আবেদন
-    </button>
-
-    <div id="paymentApplicationForm" hidden>
-      <label>টাকার পরিমাণ</label>
-      <input id="applicationAmount" type="number" min="1" placeholder="কত টাকা পাঠিয়েছেন">
-
-      <label>টাকা পাঠানোর তারিখ</label>
-      <input id="applicationDate" type="date">
-
-      <label>পেমেন্ট মাধ্যম</label>
-      <select id="applicationMethod">
-        <option value="বিকাশ">বিকাশ</option>
-        <option value="নগদ">নগদ</option>
-        <option value="রকেট">রকেট</option>
-      </select>
-
-      <div id="trxField">
-        <label>TrxID</label>
-        <input id="applicationTrxId" type="text" placeholder="TrxID লিখুন">
+    <section class="un-dues-card">
+      <div class="un-dues-brand">
+        <img src="/logo.png" alt="সংগঠনের লোগো">
+        <h3>উত্তর নলটেক সমাজ কল্যাণ সংগঠন</h3>
+        <strong>একতাই শক্তি</strong>
       </div>
 
-      <div id="lastFourField" hidden>
-        <label>যে নম্বর থেকে টাকা পাঠিয়েছেন তার শেষ ৪ সংখ্যা</label>
-        <input id="applicationLastFour" type="text"
-          inputmode="numeric" maxlength="4" placeholder="শেষ ৪ সংখ্যা">
-      </div>
+      <h3 class="un-dues-heading">আমার চাঁদার হিসাব</h3>
+      <div id="myDues">লোড হচ্ছে...</div>
+    </section>
 
-      <button class="primary" type="button" id="submitPaymentApplication">
-        আবেদন জমা দিন
+    <section class="un-bkash-card">
+      <h3>বিকাশ পার্সোনাল নম্বর</h3>
+      <div class="un-bkash-number" id="memberBkashNumber">
+        +880 1315-042519
+      </div>
+      <button class="un-copy-btn" type="button" id="copyBkashNumber">
+        নম্বর কপি করুন
       </button>
-      <p id="applicationMessage"></p>
-    </div>
-  </section>
+    </section>
 
-  <section class="panel">
-    <h3 style="color:#07549a">আমার জমার ইতিহাস ও ডিজিটাল রশিদ</h3>
-    <div id="myPayments">লোড হচ্ছে...</div>
-  </section>
+    <section class="un-dues-card">
+      <h3 class="un-dues-heading">পেমেন্ট সংক্রান্ত নির্দেশনা</h3>
+      <div class="un-instruction">
+        ১। প্রথমে উপরের নম্বরে চাঁদার টাকা পাঠান।<br>
+        ২। টাকা পাঠানোর পর নিচের যেকোনো একটি পদ্ধতিতে আবেদন করুন।<br>
+        ৩। অ্যাডমিন যাচাই করে অনুমোদন করলে টাকা চাঁদার হিসাবে যোগ হবে।<br>
+        ৪। অনুমোদনের আগে টাকা জমা হিসেবে গণ্য হবে না।
+      </div>
+    </section>
 
-  <section class="panel">
-    <h3 style="color:#07549a">আমার পেমেন্ট আবেদনের অবস্থা</h3>
-    <div id="myPaymentApplications">লোড হচ্ছে...</div>
-  </section>
+    <section class="un-dues-card">
+      <h3 class="un-dues-heading">পেমেন্ট আবেদন</h3>
+      <p>আপনার টাকা পাঠানোর তথ্য অনুযায়ী আবেদন পদ্ধতি নির্বাচন করুন।</p>
 
-  <section class="panel">
-    <h3 style="color:#07549a">পেমেন্ট সংক্রান্ত নির্দেশনা</h3>
-    <p>টাকা পাঠানোর পর সঠিক তথ্য দিয়ে আবেদন করুন। অ্যাডমিন যাচাই করে অনুমোদন করলে রশিদ তৈরি হবে।</p>
-  </section>
+      <button class="un-pay-choice trx"
+        type="button" id="showTrxForm">
+        ✓ TrxID দিয়ে আবেদন
+      </button>
 
-  ${contactHTML()}
+      <button class="un-pay-choice no-trx"
+        type="button" id="showNoTrxForm">
+        ✦ TrxID ছাড়া আবেদন
+      </button>
+
+      <div id="paymentApplicationForm" hidden
+        class="un-application-form">
+
+        <label>টাকার পরিমাণ</label>
+        <input id="applicationAmount" type="number"
+          min="1" placeholder="কত টাকা পাঠিয়েছেন">
+
+        <label>টাকা পাঠানোর তারিখ</label>
+        <input id="applicationDate" type="date">
+
+        <label>পেমেন্ট মাধ্যম</label>
+        <select id="applicationMethod">
+          <option value="বিকাশ">বিকাশ</option>
+          <option value="নগদ">নগদ</option>
+          <option value="রকেট">রকেট</option>
+        </select>
+
+        <div id="trxField">
+          <label>TrxID</label>
+          <input id="applicationTrxId"
+            type="text" placeholder="TrxID লিখুন">
+        </div>
+
+        <div id="lastFourField" hidden>
+          <label>যে নম্বর থেকে টাকা পাঠিয়েছেন তার শেষ ৪ সংখ্যা</label>
+          <input id="applicationLastFour"
+            type="text" inputmode="numeric"
+            maxlength="4" placeholder="শেষ ৪ সংখ্যা">
+        </div>
+
+        <button class="un-submit-btn"
+          type="button" id="submitPaymentApplication">
+          আবেদন জমা দিন
+        </button>
+
+        <p id="applicationMessage"></p>
+      </div>
+    </section>
+
+    <section class="un-dues-card">
+      <h3 class="un-dues-heading">
+        আমার জমার ইতিহাস ও ডিজিটাল রশিদ
+      </h3>
+      <div id="myPayments">লোড হচ্ছে...</div>
+    </section>
+
+    <section class="un-dues-card">
+      <h3 class="un-dues-heading">
+        আমার পেমেন্ট আবেদনের অবস্থা
+      </h3>
+      <div id="myPaymentApplications">লোড হচ্ছে...</div>
+    </section>
+
+  </div>
 </div>
-
 
       <div data-page="idcards" hidden>
         <section class="panel">
