@@ -4241,6 +4241,35 @@ async function saveMonthlyDueSetting() {
   }
 }
 
+async function saveAdminBkashNumber() {
+  const input = $('#adminBkashNumber');
+  const message = $('#adminBkashMessage');
+  const button = $('#saveAdminBkashNumber');
+
+  try {
+    const number = input.value.trim();
+
+    if (!/^\+8801\d{9}$/.test(number.replace(/[\s-]/g, ''))) {
+      throw new Error('সঠিক বাংলাদেশি বিকাশ নম্বর লিখুন।');
+    }
+
+    button.disabled = true;
+    message.textContent = 'নম্বর সংরক্ষণ হচ্ছে...';
+
+    await setDoc(doc(db, 'publicFinance', 'settings'), {
+      bkashNumber: number,
+      updatedAt: serverTimestamp(),
+      updatedBy: currentUser.uid
+    }, { merge: true });
+
+    message.textContent = 'বিকাশ নম্বর সফলভাবে সংরক্ষণ হয়েছে।';
+  } catch (error) {
+    message.textContent = 'সংরক্ষণ করা যায়নি: ' + error.message;
+  } finally {
+    button.disabled = false;
+  }
+}
+
 /* DUES AND PAYMENTS */
 
 function selectedMember(selector) {
