@@ -4344,6 +4344,7 @@ if (publicVerifyUid) {
   showPublicVerification(publicVerifyUid);
 }
 onAuthStateChanged(auth, async user => {
+  if (publicVerifyUid) return;
   if (!user) {
     currentUser = null;
     profile = null;
