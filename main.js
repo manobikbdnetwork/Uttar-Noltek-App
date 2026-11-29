@@ -5392,6 +5392,68 @@ const publicVerifyUid = new URLSearchParams(window.location.search).get('verify'
 if (publicVerifyUid) {
   showPublicVerification(publicVerifyUid);
 }
+
+async function syncMember16JoiningDate(adminUid) {
+  try {
+    const adminSnap = await getDoc(
+      doc(db, 'users', adminUid)
+    );
+
+    if (
+      !adminSnap.exists() ||
+      adminSnap.data().role !== 'admin' ||
+      adminSnap.data().status !== 'approved'
+    ) {
+      return;
+    }
+
+    const users = await getList('users');
+
+    const member = users.find(item =>
+      item.status === 'approved' &&
+      item.role !== 'admin' &&
+      Number(item.memberNumber) === 16
+    );
+
+    if (!member) {
+      console.warn('016 নম্বর সদস্য পাওয়া যায়নি।');
+      return;
+    }
+
+    const uid = member.uid || member.id;
+
+    if (!uid) {
+      console.warn('016 নম্বর সদস্যের UID পাওয়া যায়নি।');
+      return;
+    }
+
+    const joiningDate =
+      member.createdAt ||
+      member.joinDate;
+
+    if (!joiningDate) {
+      console.warn('016 নম্বর সদস্যের আসল যোগদানের তারিখ নেই।');
+      return;
+    }
+
+    await setDoc(
+      doc(db, 'publicMembers', uid),
+      {
+        createdAt: joiningDate
+      },
+      { merge: true }
+    );
+
+    console.log('016 নম্বর সদস্যের যোগদানের তারিখ আপডেট হয়েছে।');
+
+  } catch (error) {
+    console.error(
+      'MEMBER 016 JOIN DATE SYNC ERROR:',
+      error
+    );
+  }
+}
+
 onAuthStateChanged(auth, async user => {
   if (publicVerifyUid) return;
   if (!user) {
