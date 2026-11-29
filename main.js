@@ -2623,13 +2623,16 @@ try {
   }
 
   const finance = financeSnap.data();
-
+  
+  const paymentTotal = Number(finance.paymentTotal) || 0;
   const donationTotal = Number(finance.donationTotal) || 0;
   const expenseTotal = Number(finance.expenseTotal) || 0;
   const balance = Number(finance.balance) || 0;
 
   const fmt = value => money(value);
-
+  
+  $('#memberPaymentTotal').textContent = fmt(paymentTotal);
+  $('#financePaymentTotal').textContent = fmt(paymentTotal);
   $('#memberDonationTotal').textContent = fmt(donationTotal);
   $('#memberExpenseTotal').textContent = fmt(expenseTotal);
   $('#memberBalanceTotal').textContent = fmt(balance);
