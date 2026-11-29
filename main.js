@@ -3031,7 +3031,27 @@ async function adminView() {
         </section>
 
         <section class="panel">
-          <h2 class="heading-blue">আর্থিক হিসাব</h2>  
+         <h2 class="heading-blue">আর্থিক হিসাব</h2>  
+         <section class="panel">
+  <h2 class="heading-blue">বিকাশ নম্বর পরিবর্তন</h2>
+
+  <label for="adminBkashNumber">বিকাশ পার্সোনাল নম্বর</label>
+  <input
+    type="tel"
+    id="adminBkashNumber"
+    placeholder="+880 1XXXXXXXXX"
+  >
+
+  <button
+    type="button"
+    id="saveAdminBkashNumber"
+    class="btn"
+  >
+    নম্বর সংরক্ষণ করুন
+  </button>
+
+  <p id="adminBkashMessage"></p>
+</section>
          <div id="financeReport2">লোড হচ্ছে...</div>
                  <section class="panel">
           <h2 class="heading-purple">আর্থিক রেকর্ড এডিট ও রিসিট</h2>
