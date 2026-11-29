@@ -4106,6 +4106,85 @@ document.querySelectorAll('[data-reject]').forEach(button => {
   }
 }
 
+
+async function deactivateMember(uid) {
+  const userRef = doc(db, 'users', uid);
+  const publicRef = doc(db, 'publicMembers', uid);
+
+  await runTransaction(db, async transaction => {
+    const userSnap = await transaction.get(userRef);
+    const publicSnap = await transaction.get(publicRef);
+
+    if (!userSnap.exists()) {
+      throw new Error('সদস্যের তথ্য পাওয়া যায়নি।');
+    }
+
+    transaction.update(userRef, {
+      status: 'inactive',
+      deactivatedAt: serverTimestamp()
+    });
+
+    if (publicSnap.exists()) {
+      transaction.set(publicRef, {
+        status: 'inactive',
+        deactivatedAt: serverTimestamp()
+      }, { merge: true });
+    }
+  });
+}
+
+async function reactivateMember(uid) {
+  const userRef = doc(db, 'users', uid);
+  const publicRef = doc(db, 'publicMembers', uid);
+
+  await runTransaction(db, async transaction => {
+    const userSnap = await transaction.get(userRef);
+    const publicSnap = await transaction.get(publicRef);
+
+    if (!userSnap.exists()) {
+      throw new Error('পুরোনো সদস্যের তথ্য পাওয়া যায়নি।');
+    }
+
+    const user = userSnap.data();
+
+    const oldNumber =
+      user.memberNumber ||
+      (publicSnap.exists()
+        ? publicSnap.data().memberNumber
+        : '');
+
+    if (!oldNumber) {
+      throw new Error('পুরোনো সদস্য নম্বর পাওয়া যায়নি।');
+    }
+
+    const publicData = {
+      uid: uid,
+      fullName: user.fullName || user.name || '',
+      name: user.name || user.fullName || '',
+      phone: user.phone || '',
+      email: user.email || '',
+      address: user.address || '',
+      bloodGroup: user.bloodGroup || '',
+      occupation: user.occupation || '',
+      memberNumber: String(oldNumber),
+      role: user.role || 'member',
+      status: 'approved'
+    };
+
+    transaction.set(userRef, {
+      status: 'approved',
+      memberNumber: String(oldNumber),
+      reactivatedAt: serverTimestamp()
+    }, { merge: true });
+
+    transaction.set(publicRef, {
+      ...publicData,
+      reactivatedAt: serverTimestamp()
+    }, { merge: true });
+  });
+}
+
+
 async function changeStatus(uid, status) {
   if (!uid) {
     throw new Error('আবেদনকারীর ID পাওয়া যায়নি।');
