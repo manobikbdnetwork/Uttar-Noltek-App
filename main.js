@@ -1869,16 +1869,89 @@ async function memberView() {
         </section>
       </div>
 
-      <div data-page="dues" hidden>
-        <section class="panel">
-          <h2 class="heading-green">আমার চাঁদা</h2>
-          <div id="myDues">লোড হচ্ছে...</div>
-        </section>
-        <section class="panel">
-          <h2 class="heading-blue">আমার জমার ইতিহাস ও ডিজিটাল রশিদ</h2>
-          <div id="myPayments">লোড হচ্ছে...</div>
-        </section>
+      
+<div data-page="dues" hidden>
+  <section class="panel" style="background:#fff;border:1px solid #d8e7f5;border-radius:16px">
+    <div style="text-align:center">
+      <img src="/logo.png" alt="সংগঠনের লোগো"
+        style="width:75px;height:75px;object-fit:contain">
+      <h2 style="color:#07549a">উত্তর নলটেক সমাজ কল্যাণ সংগঠন</h2>
+      <b style="color:#07549a">একতাই শক্তি</b>
+    </div>
+
+    <h2 style="color:#07549a">চাঁদা</h2>
+    <div id="myDues">লোড হচ্ছে...</div>
+  </section>
+
+  <section class="panel" style="background:#fff;border:1px solid #d8e7f5;border-radius:16px">
+    <h3 style="color:#07549a">বিকাশ পার্সোনাল নম্বর</h3>
+    <h2 id="memberBkashNumber">+880 1315-042519</h2>
+    <button class="primary" type="button" id="copyBkashNumber">
+      নম্বর কপি করুন
+    </button>
+  </section>
+
+  <section class="panel">
+    <h3 style="color:#07549a">পেমেন্ট আবেদন</h3>
+    <p>টাকা পাঠানোর পর নিচের যেকোনো একটি পদ্ধতিতে আবেদন করুন। যাচাই না হওয়া পর্যন্ত চাঁদার হিসাবে টাকা যোগ হবে না।</p>
+
+    <button class="primary" type="button" id="showTrxForm">
+      TrxID দিয়ে আবেদন
+    </button>
+    <button class="secondary" type="button" id="showNoTrxForm">
+      TrxID ছাড়া আবেদন
+    </button>
+
+    <div id="paymentApplicationForm" hidden>
+      <label>টাকার পরিমাণ</label>
+      <input id="applicationAmount" type="number" min="1" placeholder="কত টাকা পাঠিয়েছেন">
+
+      <label>টাকা পাঠানোর তারিখ</label>
+      <input id="applicationDate" type="date">
+
+      <label>পেমেন্ট মাধ্যম</label>
+      <select id="applicationMethod">
+        <option value="বিকাশ">বিকাশ</option>
+        <option value="নগদ">নগদ</option>
+        <option value="রকেট">রকেট</option>
+      </select>
+
+      <div id="trxField">
+        <label>TrxID</label>
+        <input id="applicationTrxId" type="text" placeholder="TrxID লিখুন">
       </div>
+
+      <div id="lastFourField" hidden>
+        <label>যে নম্বর থেকে টাকা পাঠিয়েছেন তার শেষ ৪ সংখ্যা</label>
+        <input id="applicationLastFour" type="text"
+          inputmode="numeric" maxlength="4" placeholder="শেষ ৪ সংখ্যা">
+      </div>
+
+      <button class="primary" type="button" id="submitPaymentApplication">
+        আবেদন জমা দিন
+      </button>
+      <p id="applicationMessage"></p>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h3 style="color:#07549a">আমার জমার ইতিহাস ও ডিজিটাল রশিদ</h3>
+    <div id="myPayments">লোড হচ্ছে...</div>
+  </section>
+
+  <section class="panel">
+    <h3 style="color:#07549a">আমার পেমেন্ট আবেদনের অবস্থা</h3>
+    <div id="myPaymentApplications">লোড হচ্ছে...</div>
+  </section>
+
+  <section class="panel">
+    <h3 style="color:#07549a">পেমেন্ট সংক্রান্ত নির্দেশনা</h3>
+    <p>টাকা পাঠানোর পর সঠিক তথ্য দিয়ে আবেদন করুন। অ্যাডমিন যাচাই করে অনুমোদন করলে রশিদ তৈরি হবে।</p>
+  </section>
+
+  ${contactHTML()}
+</div>
+
 
       <div data-page="idcards" hidden>
         <section class="panel">
