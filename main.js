@@ -3765,11 +3765,20 @@ const pending = users.filter(
       (s, x) => s + Number(x.amount || 0), 0
     );
 
-    // সদস্যদের দেখানোর জন্য পাবলিক আর্থিক সারাংশ আপডেট
-    await setDoc(doc(db, 'publicFinance', 'summary'), {
-  donationTotal: Number(donationSum) || 0,
-  expenseTotal: Number(expenseSum) || 0,
-  balance: (Number(donationSum) || 0) - (Number(expenseSum) || 0),
+    // সদস্যদের দেখানোর জন্য সম্পূর্ণ পাবলিক আর্থিক সারাংশ
+const totalPayment = Number(paymentSum) || 0;
+const totalDonation = Number(donationSum) || 0;
+const totalExpense = Number(expenseSum) || 0;
+
+const totalIncome = totalPayment + totalDonation;
+const remainingBalance = totalIncome - totalExpense;
+
+await setDoc(doc(db, 'publicFinance', 'summary'), {
+  paymentTotal: totalPayment,
+  donationTotal: totalDonation,
+  totalIncome: totalIncome,
+  expenseTotal: totalExpense,
+  balance: remainingBalance,
 
   approvedMemberCount: members.filter(
     u => u.role !== 'admin'
