@@ -156,6 +156,108 @@ async function enablePushNotifications(user) {
 }
 
 
+
+const FCM_VAPID_KEY =
+  'BArdeKI1sH3UdAmDELbQtfmZDCxReA3FTbwhBAvp8mKI1zmVycViP-GtS6svkiNJ8MP3wSaW33NTvVI8hRX_exo';
+
+let pushMessageListenerReady = false;
+
+async function enablePushNotifications(user) {
+  if (!user) return;
+
+  try {
+    if (!('Notification' in window)) {
+      console.warn('Notification এই browser-এ সমর্থিত নয়।');
+      return;
+    }
+
+    if (!('serviceWorker' in navigator)) {
+      console.warn('Service Worker সমর্থিত নয়।');
+      return;
+    }
+
+    const supported = await isSupported();
+
+    if (!supported) {
+      console.warn('Firebase Messaging সমর্থিত নয়।');
+      return;
+    }
+
+    if (Notification.permission === 'denied') {
+      console.warn('Notification permission বন্ধ করা আছে।');
+      return;
+    }
+
+    let permission = Notification.permission;
+
+    if (permission === 'default') {
+      permission = await Notification.requestPermission();
+    }
+
+    if (permission !== 'granted') return;
+
+    const registration =
+      await navigator.serviceWorker.register(
+        '/firebase-messaging-sw.js'
+      );
+
+    await navigator.serviceWorker.ready;
+
+    const messaging = getMessaging(getApp());
+
+    const token = await getToken(messaging, {
+      vapidKey: FCM_VAPID_KEY,
+      serviceWorkerRegistration: registration
+    });
+
+    if (!token) {
+      console.warn('FCM token পাওয়া যায়নি।');
+      return;
+    }
+
+    await setDoc(
+      doc(db, 'notificationTokens', user.uid),
+      {
+        uid: user.uid,
+        token: token,
+        status: 'active',
+        updatedAt: serverTimestamp()
+      },
+      { merge: true }
+    );
+
+    if (!pushMessageListenerReady) {
+      pushMessageListenerReady = true;
+
+      onMessage(messaging, async payload => {
+        const title =
+          payload.notification?.title ||
+          'উত্তর নলটেক সমাজ কল্যাণ সংগঠন';
+
+        const body =
+          payload.notification?.body ||
+          'অ্যাপে নতুন আপডেট আছে।';
+
+        const sw = await navigator.serviceWorker.ready;
+
+        await sw.showNotification(title, {
+          body,
+          icon: '/app-icon-192-white.png',
+          badge: '/app-icon-192-white.png',
+          data: {
+            url: payload.data?.url || '/'
+          }
+        });
+      });
+    }
+
+    console.log('FCM token saved successfully.');
+  } catch (error) {
+    console.error('PUSH NOTIFICATION ERROR:', error);
+  }
+}
+
+
 /* COMMON HELPERS */
 
 function escapeHTML(value = '') {
