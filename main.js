@@ -110,7 +110,8 @@ alert('Notification permission: ' + permission);
       await navigator.serviceWorker.register(
         '/firebase-messaging-sw.js'
       );
-
+alert('Service Worker registration সফল');
+    
     await navigator.serviceWorker.ready;
 
     const messaging = getMessaging(getApp());
