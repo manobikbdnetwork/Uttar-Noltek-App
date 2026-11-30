@@ -1,6 +1,15 @@
 
 import './style.css';
 import { auth, db, storage } from './firebase.js';
+import { getApp } from 'firebase/app';
+
+import {
+  getMessaging,
+  getToken,
+  onMessage,
+  isSupported
+} from 'firebase/messaging';
+
 import {
   getMessaging,
   getToken,
