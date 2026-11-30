@@ -86,6 +86,7 @@ async function enablePushNotifications(user) {
     }
 
     const supported = await isSupported();
+    alert('FCM support check: ' + supported);
 
     if (!supported) {
       console.warn('Firebase Messaging সমর্থিত নয়।');
