@@ -926,6 +926,9 @@ async function loadUser(user) {
     if (profile.status === 'rejected') return rejectedView();
     if (profile.status !== 'approved') return pendingView();
     enablePushNotifications(user).catch(error => {
+  console.error('Notification permission error:', error);
+});
+    enablePushNotifications(user).catch(error => {
   console.error('Notification setup failed:', error);
 });
 
