@@ -44,8 +44,7 @@ import {
 } from 'firebase/storage';
 const messaging = getMessaging();
 let foregroundPushBound = false;
-
-const FCM_VAPID_KEY = 'BArdeKI1sH3UdAmDELbQtfmZDCxReA3FTbwhBAvp8mKI1zmVycViP-GtS6svkiNJ8MP3wSaW33NTvVI8hRX_exo';
+ 'BArdeKI1sH3UdAmDELbQtfmZDCxReA3FTbwhBAvp8mKI1zmVycViP-GtS6svkiNJ8MP3wSaW33NTvVI8hRX_exo';
 const $ = s => document.querySelector(s);
 
 let confirmation = null;
