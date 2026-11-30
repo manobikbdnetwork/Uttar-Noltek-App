@@ -823,13 +823,35 @@ async function loadUser(user) {
         role: 'member'
       };
     } else {
-      profile = snap.data();
-    }
+  profile = snap.data();
 
-    if (profile.status === 'inactive') {
-      await signOut(auth);
-      alert('আপনার সদস্য অ্যাকাউন্ট নিষ্ক্রিয় করা হয়েছে।');
-      return loginView();
+  if (!profile.createdAt) {
+    try {
+      const publicMemberSnap = await getDoc(
+        doc(db, 'publicMembers', user.uid)
+      );
+
+      const publicMemberData = publicMemberSnap.exists()
+        ? publicMemberSnap.data()
+        : {};
+
+      profile.createdAt =
+        profile.joinDate ||
+        profile.joiningDate ||
+        publicMemberData.createdAt ||
+        publicMemberData.joinDate ||
+        publicMemberData.joiningDate ||
+        null;
+
+    } catch (dateError) {
+      console.warn('JOIN DATE LOAD ERROR:', dateError);
+
+      profile.createdAt =
+        profile.joinDate ||
+        profile.joiningDate ||
+        null;
+    }
+  }
     }
 
     if (profile.status === 'pending') return pendingView();
