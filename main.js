@@ -86,7 +86,6 @@ async function enablePushNotifications(user) {
     }
 
     const supported = await isSupported();
-    alert('FCM support check: ' + supported);
 
     if (!supported) {
       console.warn('Firebase Messaging সমর্থিত নয়।');
@@ -103,15 +102,14 @@ async function enablePushNotifications(user) {
     if (permission === 'default') {
       permission = await Notification.requestPermission();
     }
-alert('Notification permission: ' + permission);
+
     if (permission !== 'granted') return;
 
     const registration =
       await navigator.serviceWorker.register(
         '/firebase-messaging-sw.js'
       );
-alert('Service Worker registration সফল');
-    
+
     await navigator.serviceWorker.ready;
 
     const messaging = getMessaging(getApp());
@@ -162,11 +160,10 @@ alert('Service Worker registration সফল');
       });
     }
 
-    alert('FCM token তৈরি হয়েছে, এখন Firestore-এ সেভ হচ্ছে');
     console.log('FCM token saved successfully.');
+
   } catch (error) {
     console.error('PUSH NOTIFICATION ERROR:', error);
-    alert('PUSH ERROR: ' + error.message);
   }
 }
 
