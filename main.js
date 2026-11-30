@@ -160,6 +160,7 @@ async function enablePushNotifications(user) {
       });
     }
 
+    alert('FCM token তৈরি হয়েছে, এখন Firestore-এ সেভ হচ্ছে');
     console.log('FCM token saved successfully.');
   } catch (error) {
     console.error('PUSH NOTIFICATION ERROR:', error);
