@@ -2,6 +2,11 @@
 import './style.css';
 import { auth, db, storage } from './firebase.js';
 import {
+  getMessaging,
+  getToken,
+  onMessage
+} from 'firebase/messaging';
+import {
   RecaptchaVerifier,
   signInWithPhoneNumber,
   signInWithEmailAndPassword,
