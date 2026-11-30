@@ -11,11 +11,6 @@ import {
 } from 'firebase/messaging';
 
 import {
-  getMessaging,
-  getToken,
-  onMessage
-} from 'firebase/messaging';
-import {
   RecaptchaVerifier,
   signInWithPhoneNumber,
   signInWithEmailAndPassword,
