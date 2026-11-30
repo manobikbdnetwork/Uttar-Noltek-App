@@ -1,39 +1,52 @@
 
 importScripts(
-  "https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"
-);
-importScripts(
-  "https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"
+  "https://www.gstatic.com/firebasejs/11.0.0/firebase-app-compat.js"
 );
 
-// এখানে main.js-এর firebaseConfig-এর একই তথ্য বসাবে
+importScripts(
+  "https://www.gstatic.com/firebasejs/11.0.0/firebase-messaging-compat.js"
+);
+
+// উত্তর নলটেক সমাজ কল্যাণ সংগঠন
+// Firebase project configuration
 firebase.initializeApp({
-  apiKey: "তোমার_API_KEY",
-  authDomain: "তোমার_PROJECT_ID.firebaseapp.com",
-  projectId: "তোমার_PROJECT_ID",
-  storageBucket: "তোমার_STORAGE_BUCKET",
-  messagingSenderId: "তোমার_MESSAGING_SENDER_ID",
-  appId: "তোমার_APP_ID"
+  apiKey: "AIzaSyDNArRlUHA3aYrPDqcBHKh2LDiiqGME4c0",
+  authDomain: "uttar-noltek-social-welfare.firebaseapp.com",
+  projectId: "uttar-noltek-social-welfare",
+  storageBucket: "uttar-noltek-social-welfare.firebasestorage.app",
+  messagingSenderId: "585478086860",
+  appId: "1:585478086860:web:e2f957ce60d2f5e59b6269",
+  measurementId: "G-ZDW79LHH89"
 });
 
 const messaging = firebase.messaging();
 
+// অ্যাপ বন্ধ বা ব্যাকগ্রাউন্ডে থাকলে Push Notification
 messaging.onBackgroundMessage((payload) => {
   const title =
-    payload.notification?.title || "উত্তর নলটেক সমাজ কল্যাণ সংগঠন";
+    payload.notification?.title ||
+    "উত্তর নলটেক সমাজ কল্যাণ সংগঠন";
 
   const options = {
-    body: payload.notification?.body || "অ্যাপে নতুন আপডেট আছে।",
+    body:
+      payload.notification?.body ||
+      "অ্যাপে নতুন আপডেট আছে।",
+
     icon: "/app-icon-192-white.png",
     badge: "/app-icon-192-white.png",
+
     data: {
       url: payload.data?.url || "/"
     }
   };
 
-  self.registration.showNotification(title, options);
+  return self.registration.showNotification(
+    title,
+    options
+  );
 });
 
+// নোটিফিকেশনে চাপ দিলে অ্যাপ খুলবে
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
 
