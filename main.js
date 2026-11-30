@@ -835,7 +835,7 @@ async function loadUser(user) {
     if (profile.status === 'pending') return pendingView();
     if (profile.status === 'rejected') return rejectedView();
     if (profile.status !== 'approved') return pendingView();
-    alert('Push function চালু হয়েছে');
+    
     enablePushNotifications(user).catch(error => {
   console.error('Notification permission error:', error);
 });
