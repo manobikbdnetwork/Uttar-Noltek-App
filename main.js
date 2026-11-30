@@ -814,6 +814,9 @@ async function loadUser(user) {
     if (profile.status === 'pending') return pendingView();
     if (profile.status === 'rejected') return rejectedView();
     if (profile.status !== 'approved') return pendingView();
+    enablePushNotifications(user).catch(error => {
+  console.error('Notification setup failed:', error);
+});
 
     // Firestore থেকে সদস্যের প্রোফাইল ছবি লোড
     const photoSnap = await getDoc(
