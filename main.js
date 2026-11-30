@@ -837,10 +837,7 @@ async function loadUser(user) {
     enablePushNotifications(user).catch(error => {
   console.error('Notification permission error:', error);
 });
-    enablePushNotifications(user).catch(error => {
-  console.error('Notification setup failed:', error);
-});
-
+    
     // Firestore থেকে সদস্যের প্রোফাইল ছবি লোড
     const photoSnap = await getDoc(
       doc(db, 'memberPhotos', user.uid)
