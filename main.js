@@ -39,6 +39,10 @@ import {
   uploadBytesResumable,
   getDownloadURL
 } from 'firebase/storage';
+const messaging = getMessaging();
+let foregroundPushBound = false;
+
+const FCM_VAPID_KEY = 'এখানে_তোমার_VAPID_PUBLIC_KEY_বসাও';
 const $ = s => document.querySelector(s);
 
 let confirmation = null;
