@@ -166,6 +166,7 @@ alert('Service Worker registration সফল');
     console.log('FCM token saved successfully.');
   } catch (error) {
     console.error('PUSH NOTIFICATION ERROR:', error);
+    alert('PUSH ERROR: ' + error.message);
   }
 }
 
