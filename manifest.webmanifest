@@ -1,12 +1,12 @@
-
-
 {
+  "id": "/",
   "name": "উত্তর নলটেক সমাজ কল্যাণ সংগঠন",
   "short_name": "উত্তর নলটেক SKS",
+  "description": "উত্তর নলটেক সমাজ কল্যাণ সংগঠনের অফিসিয়াল অ্যাপ",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#f4f8f6",
+  "background_color": "#e0f2ff",
   "theme_color": "#075b4b",
   "lang": "bn",
   "icons": [
@@ -20,7 +20,13 @@
       "src": "/app-icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "/app-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
