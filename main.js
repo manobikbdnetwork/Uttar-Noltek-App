@@ -103,7 +103,7 @@ async function enablePushNotifications(user) {
     if (permission === 'default') {
       permission = await Notification.requestPermission();
     }
-
+alert('Notification permission: ' + permission);
     if (permission !== 'granted') return;
 
     const registration =
