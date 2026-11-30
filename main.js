@@ -42,7 +42,7 @@ import {
 const messaging = getMessaging();
 let foregroundPushBound = false;
 
-const FCM_VAPID_KEY = 'এখানে_তোমার_VAPID_PUBLIC_KEY_বসাও';
+const FCM_VAPID_KEY = 'BArdeKI1sH3UdAmDELbQtfmZDCxReA3FTbwhBAvp8mKI1zmVycViP-GtS6svkiNJ8MP3wSaW33NTvVI8hRX_exo';
 const $ = s => document.querySelector(s);
 
 let confirmation = null;
