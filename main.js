@@ -1506,37 +1506,16 @@ async function setupMemberIdCard(profile = {}) {
 
   const p = profile || {};
 
-  } else {
-  profile = snap.data();
+const joiningValue =
+  p.createdAt ||
+  p.joinDate ||
+  p.joiningDate;
 
-  if (!profile.createdAt) {
-    try {
-      const publicMemberSnap = await getDoc(
-        doc(db, 'publicMembers', user.uid)
-      );
-
-      const publicMemberData = publicMemberSnap.exists()
-        ? publicMemberSnap.data()
-        : {};
-
-      profile.createdAt =
-        profile.joinDate ||
-        profile.joiningDate ||
-        publicMemberData.createdAt ||
-        publicMemberData.joinDate ||
-        publicMemberData.joiningDate ||
-        null;
-
-    } catch (dateError) {
-      console.warn('JOIN DATE LOAD ERROR:', dateError);
-
-      profile.createdAt =
-        profile.joinDate ||
-        profile.joiningDate ||
-        null;
-    }
-  }
-}
+const dateValue = joiningValue?.toDate
+  ? joiningValue.toDate()
+  : joiningValue
+    ? new Date(joiningValue)
+    : null;
 
   const joined = dateValue && !isNaN(dateValue.getTime())
     ? dateValue.toLocaleDateString('bn-BD')
