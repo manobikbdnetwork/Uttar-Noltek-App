@@ -396,7 +396,7 @@ function contactHTML() {
               <strong>প্রধান কার্যালয়ের ঠিকানা</strong>
               <p>উত্তর নলটেক, ইউনিয়ন: বাঘড়া,<br>থানা: শ্রীনগর, জেলা: মুন্সীগঞ্জ।</p>
               <div class="uc-buttons">
-                <a class="uc-btn" href="https://www.google.com/maps/search/?api=1&query=Uttar%20Noltek%2C%20Baghra%2C%20Srinagar%2C%20Munshiganj" target="_blank" rel="noopener noreferrer">📍 ম্যাপে দেখুন</a>
+                <a class="uc-btn" href="https://maps.app.goo.gl/rHguDCtNHuVFd7p29?g_st=ac" target="_blank" rel="noopener noreferrer">📍 ম্যাপে দেখুন</a>
                 <button class="uc-btn light" type="button" data-copy-contact="উত্তর নলটেক, বাঘড়া, শ্রীনগর, মুন্সীগঞ্জ">▣ কপি</button>
               </div>
             </div>
