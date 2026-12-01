@@ -3440,9 +3440,6 @@ async function setupAdminMemberCards() {
   'আইডি নেই'
 );
       const name = member.fullName || member.name || 'সদস্যের নাম';
-      const id = member.memberNumber != null
-  ? formatMemberNumber(member.memberNumber, 'আইডি নেই')
-  : (member.memberId || member.id || 'আইডি নেই');
       const phone = member.phone || member.phoneNumber || '';
       const blood = member.bloodGroup || '';
       const address = member.address || '';
