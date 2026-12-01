@@ -2633,6 +2633,7 @@ async function memberView() {
   `;
 
   setupNavigation();
+  bindContactPage();
   setupMemberPaymentApplications();
 
   document.querySelectorAll('[data-goto]').forEach(button => {
@@ -3458,6 +3459,7 @@ async function adminView() {
 
   bindLogout();
   setupNavigation();
+  bindContactPage();
 
   $('#saveDue').onclick = saveDue;
   $('#saveMonthlyDueSetting').onclick = saveMonthlyDueSetting;
