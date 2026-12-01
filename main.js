@@ -1637,19 +1637,6 @@ function renderPayments(payments) {
     </div>`).join('');
 }
 
-<div class="home-hero-banner">
-  <img
-    src="/home-banner.png"
-    alt="উত্তর নলটেক সমাজ কল্যাণ সংগঠনের অঙ্গীকার"
-    style="
-      display:block;
-      width:100%;
-      height:auto;
-      object-fit:cover;
-      border-radius:0;
-    "
-  >
-</div>
 
 /* MEMBER DASHBOARD */
 
