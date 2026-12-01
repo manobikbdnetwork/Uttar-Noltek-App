@@ -3446,17 +3446,15 @@ async function setupAdminMemberCards() {
       const occupation = member.occupation || '';
       const photo = member.photoURL || member.photoUrl || member.photo || '';
 
-      let joinDate = 'তথ্য নেই';
+      const joiningDate =
+  member.approvedAt ||
+  member.joinDate ||
+  member.joiningDate ||
+  member.createdAt;
 
-      if (member.createdAt) {
-        const date = member.createdAt.toDate
-          ? member.createdAt.toDate()
-          : new Date(member.createdAt);
+const joinDate = dateText(joiningDate);
 
-        if (!isNaN(date.getTime())) {
-          joinDate = date.toLocaleDateString('bn-BD');
-        }
-      }
+        
 
       previewContent.innerHTML = `
         <div style="
