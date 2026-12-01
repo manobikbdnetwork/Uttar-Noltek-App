@@ -332,64 +332,188 @@ function bindLogout() {
   };
 }
 
+
 function contactHTML() {
   return `
-    <section class="panel contact-panel">
-      <h2 class="heading-green">যোগাযোগ করুন</h2>
+    <section class="panel un-contact">
+      <style>
+        .un-contact{padding:0!important;overflow:hidden;background:#f7fbf9!important;border:0!important;box-shadow:none!important;color:#173b32}
+        .un-contact *{box-sizing:border-box}
+        .uc-hero{padding:22px 18px 24px;background:linear-gradient(135deg,#064b36,#087653 68%,#0a8a67);color:#fff;border:1px solid #d4af37;border-radius:0 0 22px 22px;box-shadow:0 7px 18px rgba(6,75,54,.18)}
+        .uc-brand{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+        .uc-brand img{width:56px;height:56px;object-fit:contain;padding:4px;background:#fff;border:2px solid #d4af37;border-radius:50%;flex-shrink:0}
+        .uc-brand strong{display:block;font-size:16px;line-height:1.45;color:#fff}
+        .uc-brand small{display:block;margin-top:4px;color:#ffe7a5;font-size:12px}
+        .uc-tag{display:inline-block;padding:6px 11px;margin-bottom:10px;border-radius:24px;background:#b87912;color:#fff7db;font-size:12px;font-weight:750}
+        .uc-hero h2{margin:0 0 8px;color:#fff;font-size:23px;line-height:1.5;font-weight:800}
+        .uc-hero p{margin:0;color:#e8fff4;font-size:13px;line-height:1.85}
+        .uc-content{padding:16px 14px 20px}
+        .uc-section{padding:17px;margin:15px 0;background:#fff;border:1px solid #e5eee8;border-radius:20px;box-shadow:0 6px 18px rgba(20,65,45,.06)}
+        .uc-title{display:flex;align-items:center;gap:9px;margin:0 0 15px;color:#075b43;font-size:18px;font-weight:800}
+        .uc-title:before{content:"";width:5px;height:25px;flex:0 0 5px;border-radius:8px;background:#d4af37}
+        .uc-contact-card{display:flex;align-items:flex-start;gap:12px;padding:15px;margin:11px 0;border:1px solid #e7eee9;border-radius:17px;background:#fff;color:#173b32;text-decoration:none!important;box-shadow:0 4px 12px rgba(20,65,45,.045)}
+        .uc-icon{width:46px;height:46px;display:flex;align-items:center;justify-content:center;flex:0 0 46px;border-radius:14px;background:#e2f7ed;color:#087653;font-size:23px}
+        .uc-info{min-width:0;flex:1}
+        .uc-info strong{display:block;margin:1px 0 5px;color:#174d3c;font-size:15px;font-weight:800;line-height:1.5}
+        .uc-info p{margin:0;color:#718078;font-size:13px;line-height:1.8;overflow-wrap:anywhere}
+        .uc-buttons{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+        .uc-btn{display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:7px 12px;border:0;border-radius:10px;background:#087653;color:#fff!important;font-size:12px;font-weight:750;text-decoration:none!important;cursor:pointer}
+        .uc-btn.light{background:#eef3f0;color:#344b42!important}
+        .uc-facebook{background:linear-gradient(135deg,#075b43,#087653);border:1px solid #d4af37;color:#fff}
+        .uc-facebook .uc-icon{background:#fff;color:#087653;font-size:26px;font-weight:900}
+        .uc-facebook .uc-info strong,.uc-facebook .uc-info p{color:#fff}
+        .uc-facebook .uc-btn{background:#fff;color:#075b43!important}
+        .uc-form label{display:block;margin:12px 0 6px;color:#36564a;font-size:13px;font-weight:700}
+        .uc-form input,.uc-form textarea{display:block;width:100%;min-height:48px;padding:12px;border:1px solid #dbe5df;border-radius:13px;background:#fff;color:#173b32;font:inherit;font-size:14px;outline-color:#087653}
+        .uc-form textarea{min-height:110px;resize:vertical}
+        .uc-form .uc-submit{width:100%;min-height:47px;margin-top:14px;border:0;border-radius:13px;background:linear-gradient(135deg,#075b43,#087653);color:#fff;font:inherit;font-size:15px;font-weight:800;cursor:pointer}
+        .uc-bottom{padding:18px 14px;text-align:center;color:#fff;background:linear-gradient(135deg,#064b36,#087653);border-top:2px solid #d4af37}
+        .uc-bottom img{width:35px;height:35px;object-fit:contain;padding:3px;vertical-align:middle;margin-right:7px;background:#fff;border-radius:50%}
+        .uc-bottom strong{font-size:13px}
+        .uc-bottom p{margin:8px 0 0;color:#e2f4eb;font-size:12px;line-height:1.8}
+      </style>
 
-      <a class="contact-item phone"
-         href="tel:+8801602267423">
-        <span class="contact-icon">📞</span>
-        <span class="contact-details">
-          <strong>কল করুন</strong>
-          <small>+8801602267423</small>
-        </span>
-      </a>
-
-      <a class="contact-item email"
-         href="mailto:uttarnoltek.sks.official2026@gmail.com">
-        <span class="contact-icon">✉️</span>
-        <span class="contact-details">
-          <strong>ইমেল করুন</strong>
-          <small>uttarnoltek.sks.official2026@gmail.com</small>
-        </span>
-      </a>
-
-      <a class="contact-item facebook"
-         href="https://www.facebook.com/share/151EhhMPwC7/"
-         target="_blank"
-         rel="noopener noreferrer">
-
-        <span class="contact-icon facebook-icon">
-          <svg viewBox="0 0 24 24"
-               width="28"
-               height="28"
-               aria-label="Facebook">
-            <path fill="currentColor"
-              d="M24 12.073C24 5.405 18.627 0 12 0S0 5.405 0 12.073c0 6.02 4.388 11.022 10.125 11.927v-8.437H7.078v-3.49h3.047V9.41c0-3.025 1.792-4.697 4.533-4.697 1.313 0 2.686.236 2.686.236v2.97h-1.513c-1.49 0-1.956.93-1.956 1.887v2.267h3.328l-.532 3.49h-2.796V24C19.612 23.095 24 18.093 24 12.073Z"/>
-          </svg>
-        </span>
-
-        <span class="contact-details">
-          <strong>অফিসিয়াল ফেসবুক পেজ ভিজিট করুন</strong>
-          <small>আমাদের ফেসবুক পেজ</small>
-        </span>
-      </a>
-
-      <div class="office-address">
-        <div class="office-heading">
-          <span>📍</span>
-          <h3>প্রধান কার্যালয়</h3>
+      <header class="uc-hero">
+        <div class="uc-brand">
+          <img src="/logo.png" alt="সংগঠনের লোগো">
+          <div>
+            <strong>উত্তর নলটেক সমাজ কল্যাণ সংগঠন</strong>
+            <small>🟡 একতাই শক্তি · প্রতিষ্ঠিত: ২০২৬</small>
+          </div>
         </div>
+        <span class="uc-tag">♟ যোগাযোগ ও অফিসিয়াল ঠিকানা</span>
+        <h2>যোগাযোগ করুন</h2>
+        <p>যেকোনো পরামর্শ, রক্তের প্রয়োজনে বা তথ্যের জন্য আমাদের সঙ্গে যোগাযোগ করুন। মানবতার সেবায় আমরা আপনার পাশে।</p>
+      </header>
 
-        <p>
-          উত্তর নলটেক, বাঘড়া,<br>
-          শ্রীনগর, মুন্সীগঞ্জ
-        </p>
+      <div class="uc-content">
+        <section class="uc-section">
+          <h3 class="uc-title">যোগাযোগের তথ্য</h3>
+
+          <div class="uc-contact-card">
+            <span class="uc-icon">📍</span>
+            <div class="uc-info">
+              <strong>প্রধান কার্যালয়ের ঠিকানা</strong>
+              <p>উত্তর নলটেক, ইউনিয়ন: বাঘড়া,<br>থানা: শ্রীনগর, জেলা: মুন্সীগঞ্জ।</p>
+              <div class="uc-buttons">
+                <a class="uc-btn" href="https://www.google.com/maps/search/?api=1&query=Uttar%20Noltek%2C%20Baghra%2C%20Srinagar%2C%20Munshiganj" target="_blank" rel="noopener noreferrer">📍 ম্যাপে দেখুন</a>
+                <button class="uc-btn light" type="button" data-copy-contact="উত্তর নলটেক, বাঘড়া, শ্রীনগর, মুন্সীগঞ্জ">▣ কপি</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="uc-contact-card">
+            <span class="uc-icon">📞</span>
+            <div class="uc-info">
+              <strong>হটলাইন ও মোবাইল নম্বর</strong>
+              <p>+8801602267423</p>
+              <div class="uc-buttons">
+                <a class="uc-btn" href="tel:+8801602267423">☎ সরাসরি কল</a>
+                <button class="uc-btn light" type="button" data-copy-contact="+8801602267423">▣ কপি</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="uc-contact-card">
+            <span class="uc-icon">✉️</span>
+            <div class="uc-info">
+              <strong>অফিসিয়াল ইমেইল</strong>
+              <p>uttarnoltek.sks.official2026@gmail.com</p>
+              <div class="uc-buttons">
+                <a class="uc-btn" href="mailto:uttarnoltek.sks.official2026@gmail.com">➤ ইমেইল পাঠান</a>
+                <button class="uc-btn light" type="button" data-copy-contact="uttarnoltek.sks.official2026@gmail.com">▣ কপি</button>
+              </div>
+            </div>
+          </div>
+
+          <a class="uc-contact-card uc-facebook" href="https://www.facebook.com/share/151EhhMPwC7/" target="_blank" rel="noopener noreferrer">
+            <span class="uc-icon">f</span>
+            <div class="uc-info">
+              <strong>অফিসিয়াল ফেসবুক পেজ</strong>
+              <p>আমাদের সকল কার্যক্রমের লাইভ আপডেট ও ছবি দেখতে যুক্ত থাকুন।</p>
+              <div class="uc-buttons"><span class="uc-btn">ফেসবুক পেজ ভিজিট করুন ↗</span></div>
+            </div>
+          </a>
+        </section>
+
+        <section class="uc-section">
+          <h3 class="uc-title">সরাসরি বার্তা বা পরামর্শ পাঠান</h3>
+          <form class="uc-form" id="organizationContactForm">
+            <label for="ucContactName">আপনার নাম</label>
+            <input id="ucContactName" name="name" type="text" placeholder="আপনার নাম" required>
+
+            <label for="ucContactPhone">মোবাইল নম্বর</label>
+            <input id="ucContactPhone" name="phone" type="tel" placeholder="মোবাইল নম্বর" required>
+
+            <label for="ucContactMessage">আপনার মতামত, পরামর্শ বা জরুরি প্রয়োজনের কথা লিখুন</label>
+            <textarea id="ucContactMessage" name="message" placeholder="আপনার বার্তা লিখুন..." required></textarea>
+
+            <button class="uc-submit" type="submit">✉ বার্তা ইমেইলে পাঠান</button>
+            <p style="margin:9px 0 0;color:#78877f;font-size:12px;line-height:1.7">বার্তা পাঠালে আপনার ইমেইল অ্যাপ খুলবে। সেখানে পাঠানো নিশ্চিত করুন।</p>
+          </form>
+        </section>
       </div>
+
+      <footer class="uc-bottom">
+        <img src="/logo.png" alt="সংগঠনের লোগো">
+        <strong>উত্তর নলটেক সমাজ কল্যাণ সংগঠন · একতাই শক্তি</strong>
+        <p>উত্তর নলটেক, বাঘড়া, থানা: শ্রীনগর, মুন্সীগঞ্জ<br>ফোন: +8801602267423</p>
+      </footer>
     </section>
   `;
 }
+
+function bindContactPage() {
+  document.querySelectorAll('[data-copy-contact]').forEach(button => {
+    if (button.dataset.copyBound === '1') return;
+    button.dataset.copyBound = '1';
+
+    button.addEventListener('click', async () => {
+      const value = button.dataset.copyContact || '';
+      if (!value) return;
+
+      try {
+        await navigator.clipboard.writeText(value);
+        const oldText = button.textContent;
+        button.textContent = '✓ কপি হয়েছে';
+        setTimeout(() => {
+          button.textContent = oldText;
+        }, 1800);
+      } catch (error) {
+        window.prompt('কপি করার জন্য নির্বাচন করুন:', value);
+      }
+    });
+  });
+
+  const form = document.getElementById('organizationContactForm');
+
+  if (form && form.dataset.bound !== '1') {
+    form.dataset.bound = '1';
+
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+
+      const name = document.getElementById('ucContactName').value.trim();
+      const phone = document.getElementById('ucContactPhone').value.trim();
+      const message = document.getElementById('ucContactMessage').value.trim();
+
+      if (!name || !phone || !message) {
+        alert('সব তথ্য পূরণ করুন।');
+        return;
+      }
+
+      const subject = encodeURIComponent('সংগঠনের যোগাযোগ ফর্ম - ' + name);
+      const body = encodeURIComponent(
+        'নাম: ' + name + '\nমোবাইল: ' + phone + '\n\nবার্তা:\n' + message
+      );
+
+      window.location.href =
+        'mailto:uttarnoltek.sks.official2026@gmail.com?subject=' +
+        subject + '&body=' + body;
+    });
+  }
+}
+
 
 /* LOGIN */
 
