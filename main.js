@@ -3435,6 +3435,9 @@ async function setupAdminMemberCards() {
     }
 
     function showCard(member) {
+   const id = member.memberNumber != null
+  ? formatMemberNumber(member.memberNumber, 'আইডি নেই')
+  : (member.memberId || member.id || 'আইডি নেই');
       const name = member.fullName || member.name || 'সদস্যের নাম';
       const id = member.memberNumber != null
   ? formatMemberNumber(member.memberNumber, 'আইডি নেই')
