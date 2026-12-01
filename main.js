@@ -2201,7 +2201,16 @@ async function memberView() {
   app.innerHTML = baseHeader() + menuDrawer(menuItems) + `
     <main class="app-main">
 
-      <div data-page="home">
+            <div data-page="home">
+
+        <div class="home-hero-banner">
+          <img
+            src="/home-banner.png"
+            alt="উত্তর নলটেক সমাজ কল্যাণ সংগঠনের অঙ্গীকার"
+            style="display:block;width:100%;height:auto;object-fit:cover;"
+          >
+        </div>
+
         <section class="hero">
           <div class="eyebrow">MEMBER DASHBOARD</div>
           <h1>স্বাগতম, ${esc(profile.fullName || currentUser.displayName || 'সদস্য')}</h1>
