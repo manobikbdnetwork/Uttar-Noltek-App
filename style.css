@@ -1274,3 +1274,82 @@ button#showTrxForm:active,
 button#showNoTrxForm:active {
   transform: scale(.98);
 }
+
+/* উত্তর নলটেক আকাশি মিশন ব্যানার */
+.noltek-mission-banner {
+  position: relative;
+  overflow: hidden;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 16px 0 22px;
+  padding: 28px 18px 38px;
+
+  border: 2px solid #b8e8e9;
+  border-radius: 28px;
+
+  background:
+    radial-gradient(circle at 15% 10%, #ffffff 0%, transparent 38%),
+    linear-gradient(145deg, #e2f8ff, #bdeeff 55%, #eafcff);
+
+  box-shadow: 0 8px 22px rgba(7, 91, 75, 0.10);
+  text-align: center;
+  font-family: "Hind Siliguri", sans-serif;
+}
+
+.noltek-mission-banner::before {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border: 1px solid rgba(7, 91, 75, 0.22);
+  border-radius: 21px;
+  pointer-events: none;
+}
+
+.noltek-mission-banner .mission-content {
+  position: relative;
+  z-index: 2;
+}
+
+.noltek-mission-banner h2 {
+  margin: 0 0 12px;
+  color: #075b4b;
+  font-size: clamp(21px, 5.2vw, 30px);
+  font-weight: 800;
+  line-height: 1.5;
+}
+
+.noltek-mission-banner .mission-slogan {
+  display: inline-block;
+  margin: 5px auto 17px;
+  padding: 7px 16px;
+  border-radius: 30px;
+  background: #075b4b;
+  border: 1px solid #e6c34b;
+  color: #fff;
+  font-size: clamp(13px, 3.8vw, 17px);
+  font-weight: 600;
+}
+
+.noltek-mission-banner .mission-title {
+  margin: 0 auto 12px;
+  color: #075b4b;
+  font-size: clamp(19px, 4.8vw, 26px);
+  font-weight: 800;
+  line-height: 1.55;
+}
+
+.noltek-mission-banner .mission-description {
+  max-width: 600px;
+  margin: 0 auto;
+  color: #285d51;
+  font-size: clamp(13px, 3.5vw, 16px);
+  font-weight: 600;
+  line-height: 1.8;
+}
+
+@media (max-width: 380px) {
+  .noltek-mission-banner {
+    padding: 24px 12px 32px;
+    border-radius: 24px;
+  }
+}
