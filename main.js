@@ -2203,6 +2203,29 @@ async function memberView() {
 
             <div data-page="home">
 
+            
+<div class="noltek-mission-banner">
+  <div class="mission-content">
+    <h2>উত্তর নলটেক সমাজ কল্যাণ সংগঠন</h2>
+
+    <div class="mission-slogan">
+      <span>একতাই শক্তি · Unity is Strength</span>
+    </div>
+
+    <p class="mission-title">
+      মানবতার সেবায় ও সমাজ উন্নয়নে আমরা
+      অঙ্গীকারবদ্ধ
+    </p>
+
+    <p class="mission-description">
+      উত্তর নলটেক গ্রামের যুবসমাজ ও সর্বস্তরের মানুষের
+      ঐক্যবদ্ধ প্রচেষ্টায় একটি শিক্ষিত, মাদকমুক্ত ও
+      মানবিক আদর্শ সমাজ গড়ার প্রত্যয়।
+    </p>
+  </div>
+</div>
+
+
         <section class="hero">
           <div class="eyebrow">MEMBER DASHBOARD</div>
           <h1>স্বাগতম, ${esc(profile.fullName || currentUser.displayName || 'সদস্য')}</h1>
