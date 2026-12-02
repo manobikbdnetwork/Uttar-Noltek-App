@@ -1290,11 +1290,11 @@ button#showNoTrxForm:active {
   border-radius: 22px;
 
   background: linear-gradient(
-    135deg,
-    #f0fbf8 0%,
-    #d9f2ed 50%,
-    #eaf7f5 100%
-  );
+  135deg,
+  #b5e5f7 0%,
+  #8bd0ed 50%,
+  #c5eaf8 100%
+);
 
   box-shadow: 0 6px 18px rgba(7, 91, 75, 0.08);
   text-align: center;
