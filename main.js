@@ -2204,6 +2204,14 @@ async function memberView() {
             <div data-page="home">
 
             
+        <section class="hero">
+          <div class="eyebrow">MEMBER DASHBOARD</div>
+          <h1>স্বাগতম, ${esc(profile.fullName || currentUser.displayName || 'সদস্য')}</h1>
+          <p>${esc(profile.phone || currentUser.phoneNumber || '')}</p>
+          <span class="badge">অনুমোদিত সদস্য</span>
+        </section>
+
+                    
 <div class="noltek-mission-banner">
   <div class="mission-content">
     <h2>উত্তর নলটেক সমাজ কল্যাণ সংগঠন</h2>
@@ -2224,14 +2232,6 @@ async function memberView() {
     </p>
   </div>
 </div>
-
-
-        <section class="hero">
-          <div class="eyebrow">MEMBER DASHBOARD</div>
-          <h1>স্বাগতম, ${esc(profile.fullName || currentUser.displayName || 'সদস্য')}</h1>
-          <p>${esc(profile.phone || currentUser.phoneNumber || '')}</p>
-          <span class="badge">অনুমোদিত সদস্য</span>
-        </section>
 
         <section class="panel">
           <h2 class="heading-green">আমার পরিচয়</h2>
