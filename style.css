@@ -1289,12 +1289,9 @@ button#showNoTrxForm:active {
   border: 1px solid #b8ded8;
   border-radius: 22px;
 
-  background: linear-gradient(
-  135deg,
-  #b5e5f7 0%,
-  #8bd0ed 50%,
-  #c5eaf8 100%
-);
+  background:
+  radial-gradient(circle at 90% 10%, rgba(255,255,255,.18), transparent 30%),
+  linear-gradient(130deg, #043e2d, #087653 55%, #13a078);
 
   box-shadow: 0 6px 18px rgba(7, 91, 75, 0.08);
   text-align: center;
