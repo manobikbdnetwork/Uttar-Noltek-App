@@ -198,7 +198,7 @@ jobs:
           padded.paste(logo, (pad, pad))
           logo = padded
 
-          logo.thumbnail((950, 950), Image.Resampling.LANCZOS)
+          logo.thumbnail((970, 970), Image.Resampling.LANCZOS)
 
           icon = Image.new("RGB", (S, S), "white")
           x = (S - logo.width) // 2
