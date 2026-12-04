@@ -29,7 +29,7 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      - name: Setup Android SDK
+      - name: Accept Android SDK licenses
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
@@ -40,12 +40,13 @@ jobs:
       - name: Install dependencies
         run: npm install
 
-      - name: Build web application
+      - name: Build web app
         run: npm run build
 
-      - name: Install Capacitor 7
+      - name: Install Capacitor
         run: |
-          npm install @capacitor/core@^7 @capacitor/android@^7 @capacitor/cli@^7
+          npm install @capacitor/core@7 @capacitor/android@7
+          npm install --save-dev @capacitor/cli@7
 
       - name: Configure Capacitor
         run: |
@@ -53,103 +54,87 @@ jobs:
           {
             "appId": "org.uttarnoltek.sks",
             "appName": "উত্তর নলটেক SKS",
-            "webDir": "dist",
-            "bundledWebRuntime": false
+            "webDir": "dist"
           }
           EOF
 
-      - name: Add Android platform
+      - name: Add Android project
         run: npx cap add android
 
-      - name: Create large bright launcher logo
+      - name: Set app name and Android SDK
         run: |
-          pip install pillow
-
           python3 - <<'PY'
           import os
-          import shutil
-          from PIL import Image, ImageChops, ImageEnhance, ImageFilter
+          import re
 
-          logo_path = "public/logo.png"
+          # Android target SDK 34 রাখছি
+          path = "android/variables.gradle"
 
-          if not os.path.exists(logo_path):
-              raise FileNotFoundError("public/logo.png পাওয়া যায়নি")
+          if not os.path.exists(path):
+              raise FileNotFoundError("android/variables.gradle পাওয়া যায়নি")
 
-          S = 1024
+          with open(path, encoding="utf-8") as f:
+              data = f.read()
 
-          original = Image.open(logo_path).convert("RGBA")
-          bg = Image.new("RGBA", original.size, "white")
-          bg.alpha_composite(original)
-          logo = bg.convert("RGB")
-
-          diff = ImageChops.difference(
-              logo, Image.new("RGB", logo.size, "white")
-          ).convert("L")
-
-          bbox = diff.point(
-              lambda p: 255 if p > 12 else 0
-          ).getbbox()
-
-          if bbox:
-              logo = logo.crop(bbox)
-
-          if logo.width == 0 or logo.height == 0:
-              raise ValueError("লোগোর দৃশ্যমান অংশ পাওয়া যায়নি")
-
-          scale = min(1000 / logo.width, 1000 / logo.height)
-
-          new_size = (
-              max(1, round(logo.width * scale)),
-              max(1, round(logo.height * scale))
+          updated, count = re.subn(
+              r'(targetSdkVersion\s*=\s*)\d+',
+              r'\g<1>34',
+              data
           )
 
-          logo = logo.resize(new_size, Image.Resampling.LANCZOS)
+          if count == 0:
+              raise RuntimeError("targetSdkVersion পরিবর্তন করা যায়নি")
 
-          logo = ImageEnhance.Brightness(logo).enhance(1.22)
-          logo = ImageEnhance.Contrast(logo).enhance(1.10)
-          logo = ImageEnhance.Color(logo).enhance(1.12)
+          with open(path, "w", encoding="utf-8") as f:
+              f.write(updated)
 
-          logo = logo.filter(
-              ImageFilter.UnsharpMask(
-                  radius=1.2, percent=100, threshold=2
+          print("Android target SDK 34 সেট হয়েছে")
+
+          # হোমস্ক্রিনের নাম দুই লাইনে
+          strings = "android/app/src/main/res/values/strings.xml"
+
+          with open(strings, encoding="utf-8") as f:
+              data = f.read()
+
+          app_name = "উত্তর নলটেক&#10;SKS"
+
+          if re.search(r'<string name="app_name">.*?</string>', data, re.S):
+              data = re.sub(
+                  r'<string name="app_name">.*?</string>',
+                  f'<string name="app_name">{app_name}</string>',
+                  data,
+                  count=1,
+                  flags=re.S
               )
-          )
-
-          icon = Image.new("RGB", (S, S), "white")
-          x = (S - logo.width) // 2
-          y = (S - logo.height) // 2
-          icon.paste(logo, (x, y))
-
-          res = "android/app/src/main/res"
-          shutil.rmtree(
-              f"{res}/mipmap-anydpi-v26",
-              ignore_errors=True
-          )
-
-          sizes = {
-              "mdpi": 48,
-              "hdpi": 72,
-              "xhdpi": 96,
-              "xxhdpi": 144,
-              "xxxhdpi": 192
-          }
-
-          for density, size in sizes.items():
-              folder = f"{res}/mipmap-{density}"
-              os.makedirs(folder, exist_ok=True)
-
-              small = icon.resize(
-                  (size, size), Image.Resampling.LANCZOS
+          else:
+              data = data.replace(
+                  "</resources>",
+                  f'<string name="app_name">{app_name}</string>\n</resources>'
               )
 
-              small.save(f"{folder}/ic_launcher.png")
-              small.save(f"{folder}/ic_launcher_round.png")
+          with open(strings, "w", encoding="utf-8") as f:
+              f.write(data)
 
-              foreground = f"{folder}/ic_launcher_foreground.png"
-              if os.path.exists(foreground):
-                  os.remove(foreground)
+          # Android manifest-এ app name নিশ্চিত করা
+          manifest = "android/app/src/main/AndroidManifest.xml"
 
-          print("বড় ও উজ্জ্বল লোগো তৈরি হয়েছে")
+          with open(manifest, encoding="utf-8") as f:
+              data = f.read()
+
+          data, count = re.subn(
+              r'android:label="[^"]*"',
+              'android:label="@string/app_name"',
+              data,
+              count=1
+          )
+
+          if count == 0:
+              raise RuntimeError("Manifest app label পাওয়া যায়নি")
+
+          with open(manifest, "w", encoding="utf-8") as f:
+              f.write(data)
+
+          print("হোমস্ক্রিনের নাম উত্তর নলটেক / SKS সেট হয়েছে")
           PY
 
       - name: Disable Android fullscreen
@@ -170,7 +155,7 @@ jobs:
           fi
 
           if [ -z "$PACKAGE" ]; then
-            echo "Package name পাওয়া যায়নি"
+            echo "Android package পাওয়া যায়নি"
             exit 1
           fi
 
@@ -187,21 +172,32 @@ jobs:
           import androidx.core.view.WindowInsetsControllerCompat;
 
           public class MainActivity extends BridgeActivity {
+
               private void showSystemBars() {
-                  getWindow().clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
-                  getWindow().addFlags(WindowManager.LayoutParams.FLAG_FORCE_NOT_FULLSCREEN);
-                  getWindow().setStatusBarColor(Color.WHITE);
-                  getWindow().setNavigationBarColor(Color.WHITE);
+                  getWindow().clearFlags(
+                      WindowManager.LayoutParams.FLAG_FULLSCREEN
+                  );
+
+                  getWindow().addFlags(
+                      WindowManager.LayoutParams.FLAG_FORCE_NOT_FULLSCREEN
+                  );
 
                   WindowCompat.setDecorFitsSystemWindows(getWindow(), true);
 
+                  getWindow().setStatusBarColor(Color.WHITE);
+                  getWindow().setNavigationBarColor(Color.WHITE);
+
                   WindowInsetsControllerCompat controller =
-                      WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+                      WindowCompat.getInsetsController(
+                          getWindow(),
+                          getWindow().getDecorView()
+                      );
 
                   controller.show(WindowInsetsCompat.Type.systemBars());
                   controller.setSystemBarsBehavior(
                       WindowInsetsControllerCompat.BEHAVIOR_DEFAULT
                   );
+
                   controller.setAppearanceLightStatusBars(true);
                   controller.setAppearanceLightNavigationBars(true);
               }
@@ -221,7 +217,9 @@ jobs:
               @Override
               public void onWindowFocusChanged(boolean hasFocus) {
                   super.onWindowFocusChanged(hasFocus);
-                  if (hasFocus) showSystemBars();
+                  if (hasFocus) {
+                      showSystemBars();
+                  }
               }
           }
           EOF
@@ -238,21 +236,30 @@ jobs:
           import androidx.core.view.WindowInsetsControllerCompat
 
           class MainActivity : BridgeActivity() {
+
               private fun showSystemBars() {
-                  window.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
-                  window.addFlags(WindowManager.LayoutParams.FLAG_FORCE_NOT_FULLSCREEN)
-                  window.statusBarColor = Color.WHITE
-                  window.navigationBarColor = Color.WHITE
+                  window.clearFlags(
+                      WindowManager.LayoutParams.FLAG_FULLSCREEN
+                  )
+
+                  window.addFlags(
+                      WindowManager.LayoutParams.FLAG_FORCE_NOT_FULLSCREEN
+                  )
 
                   WindowCompat.setDecorFitsSystemWindows(window, true)
 
+                  window.statusBarColor = Color.WHITE
+                  window.navigationBarColor = Color.WHITE
+
                   val controller = WindowCompat.getInsetsController(
-                      window, window.decorView
+                      window,
+                      window.decorView
                   )
 
                   controller.show(WindowInsetsCompat.Type.systemBars())
                   controller.systemBarsBehavior =
                       WindowInsetsControllerCompat.BEHAVIOR_DEFAULT
+
                   controller.isAppearanceLightStatusBars = true
                   controller.isAppearanceLightNavigationBars = true
               }
@@ -269,7 +276,9 @@ jobs:
 
               override fun onWindowFocusChanged(hasFocus: Boolean) {
                   super.onWindowFocusChanged(hasFocus)
-                  if (hasFocus) showSystemBars()
+                  if (hasFocus) {
+                      showSystemBars()
+                  }
               }
           }
           EOF
@@ -281,11 +290,13 @@ jobs:
           import glob
           import re
 
-          for path in glob.glob("android/app/src/main/res/values*/styles.xml"):
+          for path in glob.glob(
+              "android/app/src/main/res/values*/styles.xml"
+          ):
               with open(path, encoding="utf-8") as f:
                   data = f.read()
 
-              updated = re.sub(
+              data = re.sub(
                   r'<item\s+name="android:windowFullscreen">\s*true\s*</item>',
                   '<item name="android:windowFullscreen">false</item>',
                   data
@@ -299,19 +310,138 @@ jobs:
 
               def patch(match):
                   body = match.group(2)
+
                   if "android:windowFullscreen" not in body:
-                      body += '\n<item name="android:windowFullscreen">false</item>\n'
+                      body += (
+                          '\n<item name="android:windowFullscreen">'
+                          'false</item>\n'
+                      )
+
                   return match.group(1) + body + match.group(3)
 
-              updated = re.sub(pattern, patch, updated, flags=re.S)
+              data = re.sub(pattern, patch, data, flags=re.S)
 
-              if updated != data:
-                  with open(path, "w", encoding="utf-8") as f:
-                      f.write(updated)
-                  print("Updated:", path)
+              with open(path, "w", encoding="utf-8") as f:
+                  f.write(data)
+
+              print("Theme checked:", path)
           PY
 
-      - name: Sync Capacitor Android
+      - name: Install image tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3-pil
+
+      - name: Create balanced bright launcher logo
+        run: |
+          python3 - <<'PY'
+          import os
+          import shutil
+          from PIL import Image, ImageChops, ImageEnhance, ImageFilter
+
+          logo_path = "public/logo.png"
+
+          if not os.path.exists(logo_path):
+              raise FileNotFoundError("public/logo.png পাওয়া যায়নি")
+
+          S = 1024
+
+          original = Image.open(logo_path).convert("RGBA")
+
+          # স্বচ্ছ অংশ সাদা ব্যাকগ্রাউন্ডে বসানো
+          bg = Image.new("RGBA", original.size, "white")
+          bg.alpha_composite(original)
+          logo = bg.convert("RGB")
+
+          # অতিরিক্ত বাইরের সাদা মার্জিন বাদ
+          diff = ImageChops.difference(
+              logo,
+              Image.new("RGB", logo.size, "white")
+          ).convert("L")
+
+          bbox = diff.point(
+              lambda p: 255 if p > 18 else 0
+          ).getbbox()
+
+          if not bbox:
+              raise ValueError("লোগোর দৃশ্যমান অংশ পাওয়া যায়নি")
+
+          logo = logo.crop(bbox)
+
+          # মূল অনুপাত রেখে মাঝারি আকার
+          scale = min(
+              780 / logo.width,
+              780 / logo.height
+          )
+
+          new_size = (
+              max(1, round(logo.width * scale)),
+              max(1, round(logo.height * scale))
+          )
+
+          logo = logo.resize(
+              new_size,
+              Image.Resampling.LANCZOS
+          )
+
+          # পরিমিত উজ্জ্বলতা ও রঙ
+          logo = ImageEnhance.Brightness(logo).enhance(1.08)
+          logo = ImageEnhance.Contrast(logo).enhance(1.08)
+          logo = ImageEnhance.Color(logo).enhance(1.12)
+
+          logo = logo.filter(
+              ImageFilter.UnsharpMask(
+                  radius=0.8,
+                  percent=65,
+                  threshold=3
+              )
+          )
+
+          # চারদিকে সাদা জায়গা রেখে ক্যানভাসে বসানো
+          icon = Image.new("RGB", (S, S), "white")
+
+          x = (S - logo.width) // 2
+          y = (S - logo.height) // 2
+
+          icon.paste(logo, (x, y))
+
+          res = "android/app/src/main/res"
+
+          # পুরোনো adaptive icon সরানো
+          shutil.rmtree(
+              f"{res}/mipmap-anydpi-v26",
+              ignore_errors=True
+          )
+
+          sizes = {
+              "mdpi": 48,
+              "hdpi": 72,
+              "xhdpi": 96,
+              "xxhdpi": 144,
+              "xxxhdpi": 192
+          }
+
+          for density, size in sizes.items():
+              folder = f"{res}/mipmap-{density}"
+              os.makedirs(folder, exist_ok=True)
+
+              small = icon.resize(
+                  (size, size),
+                  Image.Resampling.LANCZOS
+              )
+
+              small.save(f"{folder}/ic_launcher.png")
+              small.save(f"{folder}/ic_launcher_round.png")
+
+              foreground = f"{folder}/ic_launcher_foreground.png"
+
+              if os.path.exists(foreground):
+                  os.remove(foreground)
+
+          print("মাঝারি আকারের উজ্জ্বল লোগো তৈরি হয়েছে")
+          PY
+
+      - name: Sync Android project
         run: npx cap sync android
 
       - name: Build APK
@@ -320,10 +450,14 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug
 
+      - name: Rename APK
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk "Uttar Noltek.apk"
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Uttar-Noltek-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: Uttar Noltek
+          path: Uttar Noltek.apk
           if-no-files-found: error
           
