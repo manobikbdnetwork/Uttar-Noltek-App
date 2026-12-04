@@ -33,13 +33,13 @@ jobs:
       - name: Install dependencies
         run: npm install
 
-      - name: Build web app
-        run: npm run build
-
-      - name: Install Capacitor
+      - name: Install Capacitor 7
         run: |
           npm install @capacitor/core@7 @capacitor/android@7
           npm install --save-dev @capacitor/cli@7
+
+      - name: Build web app
+        run: npm run build
 
       - name: Configure Capacitor
         run: |
@@ -61,11 +61,11 @@ jobs:
         run: npx cap sync android
 
       - name: Disable Immersive Fullscreen
+        shell: bash
         run: |
           python3 - <<'PY'
-          import os
-          import re
           import glob
+          import re
 
           root = "android/app/src/main/java"
 
@@ -74,192 +74,233 @@ jobs:
               + glob.glob(root + "/**/MainActivity.kt", recursive=True)
           )
 
-          if not files:
-              raise FileNotFoundError(
-                  "MainActivity.java or MainActivity.kt was not found"
+          if len(files) != 1:
+              raise RuntimeError(
+                  "Expected exactly one MainActivity.java or MainActivity.kt; found: "
+                  + str(files)
               )
 
-          for path in files:
-              with open(path, "r", encoding="utf-8") as f:
-                  source = f.read()
+          path = files[0]
+          is_kotlin = path.endswith(".kt")
 
-              is_kotlin = path.endswith(".kt")
+          with open(path, "r", encoding="utf-8") as f:
+              source = f.read()
 
-              if is_kotlin:
-                  imports = [
-                      "import android.os.Build",
-                      "import android.os.Bundle",
-                      "import android.view.WindowInsets",
-                      "import android.view.WindowManager"
-                  ]
+          imports = [
+              "import android.os.Build",
+              "import android.os.Bundle",
+              "import android.view.WindowInsets",
+              "import android.view.WindowManager"
+          ]
 
-                  for imp in imports:
-                      if imp not in source:
-                          source = imp + "\n" + source
+          if not is_kotlin:
+              imports = [item + ";" for item in imports]
 
-                  method = """
-          private fun configureVisibleSystemBars() {
-              window.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
-              window.decorView.systemUiVisibility = 0
+          package_match = re.search(r"^package\s+[^;\n]+;?\s*$", source, re.M)
 
-              if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                  window.setDecorFitsSystemWindows(true)
-                  window.insetsController?.show(
-                      WindowInsets.Type.statusBars() or
-                      WindowInsets.Type.navigationBars()
+          if not package_match:
+              raise RuntimeError("MainActivity package declaration not found")
+
+          missing = [
+              item for item in imports
+              if not re.search(
+                  r"^" + re.escape(item) + r"\s*$",
+                  source,
+                  re.M
+              )
+          ]
+
+          if missing:
+              insert_at = package_match.end()
+              source = (
+                  source[:insert_at]
+                  + "\n"
+                  + "\n".join(missing)
+                  + source[insert_at:]
+              )
+
+          if is_kotlin:
+              class_match = re.search(
+                  r"class\s+MainActivity\b[^\n{]*",
+                  source
+              )
+
+              if not class_match:
+                  raise RuntimeError("Kotlin MainActivity class not found")
+
+              header = class_match.group(0)
+
+              if "{" not in header:
+                  source = (
+                      source[:class_match.end()]
+                      + " {"
+                      + source[class_match.end():]
                   )
-              }
-          }
-          """
+                  class_match = re.search(
+                      r"class\s+MainActivity\b[^\n{]*\{",
+                      source
+                  )
 
-                  if "configureVisibleSystemBars()" not in source:
-                      on_create = re.search(
-                          r"override\\s+fun\\s+onCreate\\s*\\([^)]*\\)\\s*\\{",
-                          source
+              if not class_match:
+                  raise RuntimeError("Could not locate Kotlin class body")
+
+              method = """
+              private fun showSystemBars() {
+                  window.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
+
+                  @Suppress("DEPRECATION")
+                  window.decorView.systemUiVisibility = 0
+
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                      window.setDecorFitsSystemWindows(true)
+                      window.insetsController?.show(
+                          WindowInsets.Type.statusBars() or
+                          WindowInsets.Type.navigationBars()
                       )
-
-                      if on_create:
-                          pos = on_create.end()
-                          super_call = re.search(
-                              r"super\\.onCreate\\([^)]*\\)",
-                              source[pos:]
-                          )
-
-                          if super_call:
-                              insert_pos = pos + super_call.end()
-                              source = (
-                                  source[:insert_pos]
-                                  + "\n        configureVisibleSystemBars()\n"
-                                  + source[insert_pos:]
-                              )
-                          else:
-                              raise RuntimeError(
-                                  "Could not locate super.onCreate in Kotlin MainActivity"
-                              )
-                      else:
-                          class_match = re.search(
-                              r"class\\s+MainActivity[^\\{]*\\{",
-                              source
-                          )
-
-                          if not class_match:
-                              raise RuntimeError("Kotlin MainActivity class not found")
-
-                          insert_pos = class_match.end()
-                          source = (
-                              source[:insert_pos]
-                              + """
-              override fun onCreate(savedInstanceState: Bundle?) {
-                  super.onCreate(savedInstanceState)
-                  configureVisibleSystemBars()
-              }
-              """
-                              + source[insert_pos:]
-                          )
-
-                      source = source.rstrip()
-                      last_brace = source.rfind("}")
-                      source = (
-                          source[:last_brace]
-                          + method
-                          + "\n"
-                          + source[last_brace:]
-                      )
-
-              else:
-                  imports = [
-                      "import android.os.Build;",
-                      "import android.os.Bundle;",
-                      "import android.view.WindowInsets;",
-                      "import android.view.WindowManager;"
-                  ]
-
-                  for imp in imports:
-                      if imp not in source:
-                          source = imp + "\n" + source
-
-                  method = """
-          private void configureVisibleSystemBars() {
-              getWindow().clearFlags(
-                  WindowManager.LayoutParams.FLAG_FULLSCREEN
-              );
-
-              getWindow().getDecorView().setSystemUiVisibility(0);
-
-              if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                  getWindow().setDecorFitsSystemWindows(true);
-
-                  if (getWindow().getInsetsController() != null) {
-                      getWindow().getInsetsController().show(
-                          WindowInsets.Type.statusBars()
-                          | WindowInsets.Type.navigationBars()
-                      );
                   }
               }
-          }
           """
 
-                  if "configureVisibleSystemBars()" not in source:
-                      on_create = re.search(
-                          r"protected\\s+void\\s+onCreate\\s*\\([^)]*\\)\\s*\\{",
-                          source
+              if "showSystemBars()" not in source:
+                  on_create = re.search(
+                      r"override\s+fun\s+onCreate\s*\([^)]*\)\s*\{",
+                      source
+                  )
+
+                  if on_create:
+                      super_call = re.search(
+                          r"super\.onCreate\s*\([^)]*\)",
+                          source[on_create.end():]
                       )
 
-                      if on_create:
-                          pos = on_create.end()
-                          super_call = re.search(
-                              r"super\\.onCreate\\([^)]*\\);",
-                              source[pos:]
+                      if not super_call:
+                          raise RuntimeError(
+                              "Could not find super.onCreate in Kotlin MainActivity"
                           )
 
-                          if super_call:
-                              insert_pos = pos + super_call.end()
-                              source = (
-                                  source[:insert_pos]
-                                  + "\n        configureVisibleSystemBars();\n"
-                                  + source[insert_pos:]
-                              )
-                          else:
-                              raise RuntimeError(
-                                  "Could not locate super.onCreate in Java MainActivity"
-                              )
-                      else:
-                          class_match = re.search(
-                              r"class\\s+MainActivity[^\\{]*\\{",
-                              source
+                      insert_at = (
+                          on_create.end()
+                          + super_call.end()
+                      )
+
+                      source = (
+                          source[:insert_at]
+                          + "\n        showSystemBars()\n"
+                          + source[insert_at:]
+                      )
+                  else:
+                      insert_at = class_match.end()
+                      source = (
+                          source[:insert_at]
+                          + """
+              override fun onCreate(savedInstanceState: Bundle?) {
+                  super.onCreate(savedInstanceState)
+                  showSystemBars()
+              }
+          """
+                          + source[insert_at:]
+                      )
+
+                  last_brace = source.rfind("}")
+
+                  if last_brace < 0:
+                      raise RuntimeError("Kotlin class closing brace not found")
+
+                  source = (
+                      source[:last_brace]
+                      + method
+                      + "\n"
+                      + source[last_brace:]
+                  )
+
+          else:
+              class_match = re.search(
+                  r"class\s+MainActivity\b[^{]*\{",
+                  source
+              )
+
+              if not class_match:
+                  raise RuntimeError("Java MainActivity class not found")
+
+              method = """
+              private void showSystemBars() {
+                  getWindow().clearFlags(
+                      WindowManager.LayoutParams.FLAG_FULLSCREEN
+                  );
+
+                  getWindow().getDecorView().setSystemUiVisibility(0);
+
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                      getWindow().setDecorFitsSystemWindows(true);
+
+                      if (getWindow().getInsetsController() != null) {
+                          getWindow().getInsetsController().show(
+                              WindowInsets.Type.statusBars()
+                              | WindowInsets.Type.navigationBars()
+                          );
+                      }
+                  }
+              }
+          """
+
+              if "showSystemBars()" not in source:
+                  on_create = re.search(
+                      r"protected\s+void\s+onCreate\s*\([^)]*\)\s*\{",
+                      source
+                  )
+
+                  if on_create:
+                      super_call = re.search(
+                          r"super\.onCreate\s*\([^)]*\)\s*;",
+                          source[on_create.end():]
+                      )
+
+                      if not super_call:
+                          raise RuntimeError(
+                              "Could not find super.onCreate in Java MainActivity"
                           )
 
-                          if not class_match:
-                              raise RuntimeError("Java MainActivity class not found")
+                      insert_at = (
+                          on_create.end()
+                          + super_call.end()
+                      )
 
-                          insert_pos = class_match.end()
-                          source = (
-                              source[:insert_pos]
-                              + """
+                      source = (
+                          source[:insert_at]
+                          + "\n        showSystemBars();\n"
+                          + source[insert_at:]
+                      )
+                  else:
+                      insert_at = class_match.end()
+                      source = (
+                          source[:insert_at]
+                          + """
               @Override
               protected void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
-                  configureVisibleSystemBars();
+                  showSystemBars();
               }
-              """
-                              + source[insert_pos:]
-                          )
-
-                      source = source.rstrip()
-                      last_brace = source.rfind("}")
-                      source = (
-                          source[:last_brace]
-                          + method
-                          + "\n"
-                          + source[last_brace:]
+          """
+                          + source[insert_at:]
                       )
 
-              with open(path, "w", encoding="utf-8") as f:
-                  f.write(source)
+                  last_brace = source.rfind("}")
 
-              print("Updated:", path)
+                  if last_brace < 0:
+                      raise RuntimeError("Java class closing brace not found")
 
-          print("Fullscreen disabled. System bars will remain visible.")
+                  source = (
+                      source[:last_brace]
+                      + method
+                      + "\n"
+                      + source[last_brace:]
+                  )
+
+          with open(path, "w", encoding="utf-8") as f:
+              f.write(source)
+
+          print("Updated MainActivity:", path)
+          print("Fullscreen flag cleared; system bars configured as visible.")
           PY
 
       - name: Install image tools
@@ -275,39 +316,29 @@ jobs:
 
           logo_path = "public/logo.png"
 
-          if not os.path.exists(logo_path):
+          if not os.path.isfile(logo_path):
               raise FileNotFoundError(
-                  "public/logo.png পাওয়া যায়নি। GitHub-এ আপলোড করা লোগোটি public/logo.png নামে রাখুন।"
+                  "public/logo.png পাওয়া যায়নি। আপলোড করা মূল লোগোটি "
+                  "public/logo.png নামে Repository-তে রাখুন।"
               )
 
           original = Image.open(logo_path).convert("RGBA")
 
-          print("Original logo:", original.size)
+          print("Original logo dimensions:", original.size)
 
           if original.width != original.height:
               raise ValueError(
-                  "লোগোর মূল অনুপাত অপরিবর্তিত রাখতে square source image প্রয়োজন।"
+                  "Logo canvas must be square. The original image will not be cropped or stretched."
               )
 
-          # Preserve the entire original canvas.
-          # Do not crop, stretch, recolor or add any design.
-          white_bg = Image.new(
-              "RGBA",
-              original.size,
-              (255, 255, 255, 255)
-          )
-
-          white_bg.alpha_composite(original)
-
-          logo = white_bg.convert("RGB")
-
-          # Create a high-resolution master directly from the original.
-          master = logo.resize(
+          # Keep the complete original image and all its colors.
+          # No cropping, background replacement, or added graphics.
+          master = original.resize(
               (2048, 2048),
               Image.Resampling.LANCZOS
           )
 
-          # Gentle sharpening only.
+          # Gentle sharpness improvement.
           master = master.filter(
               ImageFilter.UnsharpMask(
                   radius=1.0,
@@ -318,8 +349,8 @@ jobs:
 
           res = "android/app/src/main/res"
 
-          # Remove adaptive icon resources to prevent Android
-          # from applying an additional foreground shrink.
+          # Remove adaptive launcher resources so Android does not
+          # independently shrink the supplied launcher artwork.
           adaptive = os.path.join(res, "mipmap-anydpi-v26")
 
           if os.path.isdir(adaptive):
@@ -338,12 +369,12 @@ jobs:
               folder = os.path.join(res, "mipmap-" + density)
               os.makedirs(folder, exist_ok=True)
 
-              small = master.resize(
+              icon = master.resize(
                   (size, size),
                   Image.Resampling.LANCZOS
               )
 
-              small = small.filter(
+              icon = icon.filter(
                   ImageFilter.UnsharpMask(
                       radius=0.6,
                       percent=110,
@@ -351,21 +382,20 @@ jobs:
                   )
               )
 
-              small.save(
+              icon.save(
                   os.path.join(folder, "ic_launcher.png"),
                   optimize=True
               )
 
-              small.save(
+              icon.save(
                   os.path.join(folder, "ic_launcher_round.png"),
                   optimize=True
               )
 
-          # High-resolution preview of the exact source logo.
           master.save("icon-preview.png", optimize=True)
 
-          print("All launcher icons generated successfully.")
-          print("Original logo design and aspect ratio preserved.")
+          print("Launcher icons generated successfully.")
+          print("Original logo proportions and design preserved.")
           PY
 
       - name: Build APK
@@ -385,4 +415,3 @@ jobs:
           path: |
             Uttar Noltek.apk
             icon-preview.png
-            
