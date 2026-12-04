@@ -385,7 +385,7 @@ jobs:
           )
 
           # পরিমিত উজ্জ্বলতা ও রঙ
-          logo = ImageEnhance.Brightness(logo).enhance(1.08)
+          logo = ImageEnhance.Brightness(logo).enhance(1.18)
           logo = ImageEnhance.Contrast(logo).enhance(1.08)
           logo = ImageEnhance.Color(logo).enhance(1.12)
 
