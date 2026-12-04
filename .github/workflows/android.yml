@@ -62,12 +62,12 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y python3-pil
 
-      - name: Create large original logo icon
+      - name: Create clear large centered logo icon
         run: |
           python3 - <<'PY'
           import os
           import shutil
-          from PIL import Image, ImageDraw, ImageChops
+          from PIL import Image, ImageDraw, ImageChops, ImageFilter
 
           logo_path = "public/logo.png"
 
@@ -76,19 +76,25 @@ jobs:
 
           S = 1024
 
-          # Load original logo and preserve its colors
+          # Load original logo without changing its colors
           original = Image.open(logo_path).convert("RGBA")
-          white = Image.new("RGBA", original.size, "white")
+          print("Original logo size:", original.size)
+
+          if min(original.size) < 256:
+              print("WARNING: Original logo resolution is low; detail cannot be recovered by resizing.")
+
+          # White background for transparent areas
+          white = Image.new("RGBA", original.size, (255, 255, 255, 255))
           white.alpha_composite(original)
           logo = white.convert("RGB")
 
-          # Detect and remove empty white outer margins
+          # Detect visible logo and remove outer white space
           diff = ImageChops.difference(
               logo,
-              Image.new("RGB", logo.size, "white")
+              Image.new("RGB", logo.size, (255, 255, 255))
           ).convert("L")
 
-          diff = diff.point(lambda p: 255 if p > 22 else 0)
+          diff = diff.point(lambda p: 255 if p > 10 else 0)
           bbox = diff.getbbox()
 
           if not bbox:
@@ -96,8 +102,8 @@ jobs:
 
           logo = logo.crop(bbox)
 
-          # Small white margin around the actual logo
-          pad = max(2, int(max(logo.size) * 0.015))
+          # Keep only a very small white margin
+          pad = max(2, int(max(logo.size) * 0.012))
           padded = Image.new(
               "RGB",
               (logo.width + pad * 2, logo.height + pad * 2),
@@ -106,27 +112,34 @@ jobs:
           padded.paste(logo, (pad, pad))
           logo = padded
 
-          # Enlarge complete logo without cropping
-          logo.thumbnail((970, 970), Image.Resampling.LANCZOS)
+          # Fit the complete logo into the icon, without cropping or stretching
+          max_area = 988
+          scale = min(max_area / logo.width, max_area / logo.height)
 
+          new_size = (
+              max(1, round(logo.width * scale)),
+              max(1, round(logo.height * scale))
+          )
+
+          logo = logo.resize(new_size, Image.Resampling.LANCZOS)
+
+          # Center on a white square
           icon = Image.new("RGB", (S, S), "white")
-
           x = (S - logo.width) // 2
           y = (S - logo.height) // 2
-
           icon.paste(logo, (x, y))
 
-          # Light border
+          # Subtle border
           draw = ImageDraw.Draw(icon)
           draw.rectangle(
-              (5, 5, 1018, 1018),
+              (4, 4, 1019, 1019),
               outline="#DADADA",
               width=3
           )
 
           res = "android/app/src/main/res"
 
-          # Remove adaptive icon resources
+          # Remove adaptive icons to prevent extra launcher shrinking
           shutil.rmtree(
               f"{res}/mipmap-anydpi-v26",
               ignore_errors=True
@@ -144,22 +157,39 @@ jobs:
               folder = f"{res}/mipmap-{density}"
               os.makedirs(folder, exist_ok=True)
 
+              # Resize each icon directly from the high-resolution master
               small = icon.resize(
                   (size, size),
                   Image.Resampling.LANCZOS
               )
 
-              small.save(f"{folder}/ic_launcher.png")
-              small.save(f"{folder}/ic_launcher_round.png")
+              # Gentle sharpening for small-screen clarity
+              small = small.filter(
+                  ImageFilter.UnsharpMask(
+                      radius=0.6,
+                      percent=120,
+                      threshold=3
+                  )
+              )
+
+              small.save(
+                  f"{folder}/ic_launcher.png",
+                  optimize=True
+              )
+
+              small.save(
+                  f"{folder}/ic_launcher_round.png",
+                  optimize=True
+              )
 
               foreground = f"{folder}/ic_launcher_foreground.png"
               if os.path.exists(foreground):
                   os.remove(foreground)
 
-          os.makedirs("/tmp/uttar-icon", exist_ok=True)
-          icon.save("/tmp/uttar-icon/preview.png")
+          icon.save("icon-preview.png", optimize=True)
 
-          print("Large centered Uttar Noltek logo icon created")
+          print("Logo icon created successfully.")
+          print("Final logo dimensions:", logo.size)
           PY
 
       - name: Build APK
@@ -172,8 +202,11 @@ jobs:
         run: |
           cp android/app/build/outputs/apk/debug/app-debug.apk "Uttar Noltek.apk"
 
-      - name: Upload APK
+      - name: Upload APK and icon preview
         uses: actions/upload-artifact@v4
         with:
           name: Uttar Noltek
-          path: Uttar Noltek.apk
+          path: |
+            Uttar Noltek.apk
+            icon-preview.png
+            
