@@ -56,7 +56,7 @@ jobs:
 
       - name: Disable immersive fullscreen
         run: |
-          MAIN_ACTIVITY=$(find android/app/src/main/java -name "MainActivity.java" -o -name "MainActivity.kt" | head -n 1)
+          MAIN_ACTIVITY=$(find android/app/src/main/java \( -name "MainActivity.java" -o -name "MainActivity.kt" \) | head -n 1)
 
           if [ -z "$MAIN_ACTIVITY" ]; then
             echo "MainActivity পাওয়া যায়নি"
@@ -64,8 +64,14 @@ jobs:
           fi
 
           PACKAGE=$(sed -n 's/^package \(.*\);/\1/p' "$MAIN_ACTIVITY" | head -n 1)
+
           if [ -z "$PACKAGE" ]; then
             PACKAGE=$(sed -n 's/^package //p' "$MAIN_ACTIVITY" | head -n 1)
+          fi
+
+          if [ -z "$PACKAGE" ]; then
+            echo "Android package পাওয়া যায়নি"
+            exit 1
           fi
 
           if [[ "$MAIN_ACTIVITY" == *.java ]]; then
@@ -150,7 +156,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y python3-pil
 
-      - name: Create brighter and clearer logo icon
+      - name: Create large bright and clear logo icon
         run: |
           python3 - <<'PY'
           import os
@@ -165,6 +171,7 @@ jobs:
           S = 1024
 
           original = Image.open(logo_path).convert("RGBA")
+
           white = Image.new("RGBA", original.size, "white")
           white.alpha_composite(original)
           logo = white.convert("RGB")
@@ -178,18 +185,18 @@ jobs:
           bbox = diff.getbbox()
 
           if not bbox:
-              raise ValueError("লোগোর দৃশ্যমান অংশ শনাক্ত করা যায়নি")
+              raise ValueError("লোগোর দৃশ্যমান অংশ পাওয়া যায়নি")
 
+          # বাইরের অপ্রয়োজনীয় সাদা জায়গা বাদ
           logo = logo.crop(bbox)
 
-          # সামান্য উজ্জ্বল করা
+          # আলো ও কনট্রাস্ট সামান্য বৃদ্ধি
           logo = ImageEnhance.Brightness(logo).enhance(1.10)
+          logo = ImageEnhance.Contrast(logo).enhance(1.04)
 
-          # হালকা কনট্রাস্ট উন্নত করা
-          logo = ImageEnhance.Contrast(logo).enhance(1.03)
+          # খুব অল্প সাদা মার্জিন
+          pad = max(2, int(max(logo.size) * 0.008))
 
-          # সামান্য ছোট, কিন্তু আগের মতোই বড়
-          pad = max(2, int(max(logo.size) * 0.018))
           padded = Image.new(
               "RGB",
               (logo.width + pad * 2, logo.height + pad * 2),
@@ -198,18 +205,31 @@ jobs:
           padded.paste(logo, (pad, pad))
           logo = padded
 
-          logo.thumbnail((970, 970), Image.Resampling.LANCZOS)
+          # দৃশ্যমান লোগো বড় করে বসানো
+          logo.thumbnail((1000, 1000), Image.Resampling.LANCZOS)
 
           icon = Image.new("RGB", (S, S), "white")
+
           x = (S - logo.width) // 2
           y = (S - logo.height) // 2
+
           icon.paste(logo, (x, y))
 
+          # হালকা শার্প করা
+          icon = icon.filter(
+              ImageFilter.UnsharpMask(
+                  radius=0.5,
+                  percent=55,
+                  threshold=2
+              )
+          )
+
+          # হালকা বর্ডার
           draw = ImageDraw.Draw(icon)
           draw.rectangle(
               (5, 5, 1018, 1018),
-              outline="#E2E2E2",
-              width=3
+              outline="#E5E5E5",
+              width=2
           )
 
           res = "android/app/src/main/res"
@@ -236,14 +256,6 @@ jobs:
                   Image.Resampling.LANCZOS
               )
 
-              small = small.filter(
-                  ImageFilter.UnsharpMask(
-                      radius=0.5,
-                      percent=65,
-                      threshold=2
-                  )
-              )
-
               small.save(f"{folder}/ic_launcher.png")
               small.save(f"{folder}/ic_launcher_round.png")
 
@@ -251,7 +263,10 @@ jobs:
               if os.path.exists(foreground):
                   os.remove(foreground)
 
-          print("Logo icon তৈরি সম্পন্ন")
+          os.makedirs("/tmp/uttar-icon", exist_ok=True)
+          icon.save("/tmp/uttar-icon/preview.png")
+
+          print("বড়, উজ্জ্বল ও পরিষ্কার লোগো আইকন তৈরি হয়েছে")
           PY
 
       - name: Build APK
