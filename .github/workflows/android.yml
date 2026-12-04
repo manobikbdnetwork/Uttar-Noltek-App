@@ -57,19 +57,16 @@ jobs:
       - name: Sync Android project
         run: npx cap sync android
 
-      - name: Install Bengali font
+      - name: Install image tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y fonts-noto-core fontconfig
-          python -m pip install --upgrade pillow
+          sudo apt-get install -y python3-pil
 
-      - name: Create organization app icon
+      - name: Create complete centered organization icon
         run: |
-          export ICON_FONT="$(fc-match -f '%{file}' 'Noto Sans Bengali:style=Bold')"
-
-          python - <<'PY'
+          python3 - <<'PY'
           import os
-          from PIL import Image, ImageDraw, ImageFont
+          from PIL import Image, ImageDraw
 
           logo_path = "public/logo.png"
 
@@ -77,48 +74,33 @@ jobs:
               raise FileNotFoundError("public/logo.png পাওয়া যায়নি")
 
           S = 1024
-          img = Image.new("RGBA", (S, S), (255, 255, 255, 255))
 
-          # Load original organization logo
+          # White square background
+          icon = Image.new("RGBA", (S, S), "white")
+
+          # Load original logo without changing its colors
           logo = Image.open(logo_path).convert("RGBA")
 
-          # Crop transparent/empty margins so visual center is accurate
-          alpha = logo.getchannel("A")
-          bbox = alpha.getbbox()
-
+          # Remove only transparent outer margins
+          bbox = logo.getchannel("A").getbbox()
           if bbox:
               logo = logo.crop(bbox)
 
-          # Fit logo proportionally and center it
-          logo.thumbnail((570, 530), Image.Resampling.LANCZOS)
+          # Fit the complete logo inside the square
+          # without cropping or stretching
+          logo.thumbnail((850, 850), Image.Resampling.LANCZOS)
 
-          logo_x = (S - logo.width) // 2
-          logo_y = 65
+          x = (S - logo.width) // 2
+          y = (S - logo.height) // 2
 
-          img.alpha_composite(logo, (logo_x, logo_y))
+          icon.alpha_composite(logo, (x, y))
 
-          draw = ImageDraw.Draw(img)
-          font_path = os.environ["ICON_FONT"]
-
-          bengali_font = ImageFont.truetype(font_path, 76)
-          english_font = ImageFont.truetype(font_path, 100)
-
-          # Organization name: horizontally centered
-          draw.text(
-              (S // 2, 735),
-              "উত্তর নলটেক",
-              font=bengali_font,
-              fill="#075B4B",
-              anchor="mm"
-          )
-
-          # SKS: directly below, horizontally centered
-          draw.text(
-              (S // 2, 865),
-              "SKS",
-              font=english_font,
-              fill="#075B4B",
-              anchor="mm"
+          # Light border around the white background
+          draw = ImageDraw.Draw(icon)
+          draw.rectangle(
+              (18, 18, 1005, 1005),
+              outline="#DADADA",
+              width=3
           )
 
           res = "android/app/src/main/res"
@@ -131,29 +113,44 @@ jobs:
               "xxxhdpi": 192
           }
 
-          # Create launcher icons for all Android densities
           for density, size in sizes.items():
               folder = f"{res}/mipmap-{density}"
               os.makedirs(folder, exist_ok=True)
 
-              icon = img.resize(
+              small = icon.resize(
                   (size, size),
                   Image.Resampling.LANCZOS
               )
 
-              icon.save(f"{folder}/ic_launcher.png")
-              icon.save(f"{folder}/ic_launcher_round.png")
+              small.save(f"{folder}/ic_launcher.png")
+              small.save(f"{folder}/ic_launcher_round.png")
 
-              foreground = img.resize(
+          # Adaptive icon: keep the complete composition
+          # inside Android's safe visible area.
+          foreground = Image.new(
+              "RGBA",
+              (S, S),
+              (0, 0, 0, 0)
+          )
+
+          safe_icon = icon.resize(
+              (650, 650),
+              Image.Resampling.LANCZOS
+          )
+
+          foreground.alpha_composite(
+              safe_icon,
+              ((S - 650) // 2, (S - 650) // 2)
+          )
+
+          for density, size in sizes.items():
+              folder = f"{res}/mipmap-{density}"
+
+              foreground.resize(
                   (size * 2, size * 2),
                   Image.Resampling.LANCZOS
-              )
+              ).save(f"{folder}/ic_launcher_foreground.png")
 
-              foreground.save(
-                  f"{folder}/ic_launcher_foreground.png"
-              )
-
-          # White adaptive icon background
           os.makedirs(f"{res}/drawable", exist_ok=True)
 
           with open(
@@ -165,8 +162,10 @@ jobs:
               <solid android:color="#FFFFFF"/>
           </shape>''')
 
-          # Adaptive launcher icon
-          os.makedirs(f"{res}/mipmap-anydpi-v26", exist_ok=True)
+          os.makedirs(
+              f"{res}/mipmap-anydpi-v26",
+              exist_ok=True
+          )
 
           adaptive = '''<?xml version="1.0" encoding="utf-8"?>
           <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
@@ -174,14 +173,17 @@ jobs:
               <foreground android:drawable="@mipmap/ic_launcher_foreground"/>
           </adaptive-icon>'''
 
-          for name in ["ic_launcher.xml", "ic_launcher_round.xml"]:
+          for name in [
+              "ic_launcher.xml",
+              "ic_launcher_round.xml"
+          ]:
               with open(
                   f"{res}/mipmap-anydpi-v26/{name}",
                   "w"
               ) as f:
                   f.write(adaptive)
 
-          print("Centered Uttar Noltek SKS icon created successfully")
+          print("Complete centered logo icon created successfully")
           PY
 
       - name: Build APK
