@@ -66,20 +66,36 @@ jobs:
       - name: Create organization app icon
         run: |
           export ICON_FONT="$(fc-match -f '%{file}' 'Noto Sans Bengali:style=Bold')"
+
           python - <<'PY'
           import os
           from PIL import Image, ImageDraw, ImageFont
 
           logo_path = "public/logo.png"
+
           if not os.path.exists(logo_path):
               raise FileNotFoundError("public/logo.png পাওয়া যায়নি")
 
           S = 1024
-          img = Image.new("RGBA", (S, S), "white")
+          img = Image.new("RGBA", (S, S), (255, 255, 255, 255))
 
+          # Load original organization logo
           logo = Image.open(logo_path).convert("RGBA")
-          logo.thumbnail((650, 570), Image.Resampling.LANCZOS)
-          img.alpha_composite(logo, ((S-logo.width)//2, 35))
+
+          # Crop transparent/empty margins so visual center is accurate
+          alpha = logo.getchannel("A")
+          bbox = alpha.getbbox()
+
+          if bbox:
+              logo = logo.crop(bbox)
+
+          # Fit logo proportionally and center it
+          logo.thumbnail((570, 530), Image.Resampling.LANCZOS)
+
+          logo_x = (S - logo.width) // 2
+          logo_y = 65
+
+          img.alpha_composite(logo, (logo_x, logo_y))
 
           draw = ImageDraw.Draw(img)
           font_path = os.environ["ICON_FONT"]
@@ -87,25 +103,25 @@ jobs:
           bengali_font = ImageFont.truetype(font_path, 76)
           english_font = ImageFont.truetype(font_path, 100)
 
+          # Organization name: horizontally centered
           draw.text(
-              (512, 755),
+              (S // 2, 735),
               "উত্তর নলটেক",
               font=bengali_font,
               fill="#075B4B",
-              anchor="mm",
-              stroke_width=0
+              anchor="mm"
           )
 
+          # SKS: directly below, horizontally centered
           draw.text(
-              (512, 875),
+              (S // 2, 865),
               "SKS",
               font=english_font,
               fill="#075B4B",
               anchor="mm"
           )
 
-          os.makedirs("/tmp/uttar-icon", exist_ok=True)
-          img.convert("RGB").save("/tmp/uttar-icon/icon.png")
+          res = "android/app/src/main/res"
 
           sizes = {
               "mdpi": 48,
@@ -115,30 +131,41 @@ jobs:
               "xxxhdpi": 192
           }
 
-          res = "android/app/src/main/res"
-
+          # Create launcher icons for all Android densities
           for density, size in sizes.items():
               folder = f"{res}/mipmap-{density}"
               os.makedirs(folder, exist_ok=True)
 
-              icon = img.resize((size, size), Image.Resampling.LANCZOS)
+              icon = img.resize(
+                  (size, size),
+                  Image.Resampling.LANCZOS
+              )
+
               icon.save(f"{folder}/ic_launcher.png")
               icon.save(f"{folder}/ic_launcher_round.png")
 
-              foreground_size = size * 2
               foreground = img.resize(
-                  (foreground_size, foreground_size),
+                  (size * 2, size * 2),
                   Image.Resampling.LANCZOS
               )
-              foreground.save(f"{folder}/ic_launcher_foreground.png")
 
+              foreground.save(
+                  f"{folder}/ic_launcher_foreground.png"
+              )
+
+          # White adaptive icon background
           os.makedirs(f"{res}/drawable", exist_ok=True)
-          with open(f"{res}/drawable/ic_launcher_background.xml", "w") as f:
+
+          with open(
+              f"{res}/drawable/ic_launcher_background.xml",
+              "w"
+          ) as f:
               f.write('''<?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android">
               <solid android:color="#FFFFFF"/>
           </shape>''')
 
+          # Adaptive launcher icon
           os.makedirs(f"{res}/mipmap-anydpi-v26", exist_ok=True)
 
           adaptive = '''<?xml version="1.0" encoding="utf-8"?>
@@ -148,10 +175,13 @@ jobs:
           </adaptive-icon>'''
 
           for name in ["ic_launcher.xml", "ic_launcher_round.xml"]:
-              with open(f"{res}/mipmap-anydpi-v26/{name}", "w") as f:
+              with open(
+                  f"{res}/mipmap-anydpi-v26/{name}",
+                  "w"
+              ) as f:
                   f.write(adaptive)
 
-          print("Organization icon created successfully")
+          print("Centered Uttar Noltek SKS icon created successfully")
           PY
 
       - name: Build APK
