@@ -33,13 +33,13 @@ jobs:
       - name: Install dependencies
         run: npm install
 
-      - name: Install Capacitor 7
+      - name: Build web app
+        run: npm run build
+
+      - name: Install Capacitor
         run: |
           npm install @capacitor/core@7 @capacitor/android@7
           npm install --save-dev @capacitor/cli@7
-
-      - name: Build web app
-        run: npm run build
 
       - name: Configure Capacitor
         run: |
@@ -52,310 +52,172 @@ jobs:
           EOF
 
       - name: Add Android project
+        run: npx cap add android
+
+      - name: Disable immersive fullscreen
         run: |
-          if [ ! -d android ]; then
-            npx cap add android
+          MAIN_ACTIVITY=$(find android/app/src/main/java -name "MainActivity.java" -o -name "MainActivity.kt" | head -n 1)
+
+          if [ -z "$MAIN_ACTIVITY" ]; then
+            echo "MainActivity পাওয়া যায়নি"
+            exit 1
           fi
 
-      - name: Sync Android project
-        run: npx cap sync android
+          PACKAGE=$(sed -n 's/^package \(.*\);/\1/p' "$MAIN_ACTIVITY" | head -n 1)
+          if [ -z "$PACKAGE" ]; then
+            PACKAGE=$(sed -n 's/^package //p' "$MAIN_ACTIVITY" | head -n 1)
+          fi
 
-      - name: Disable Immersive Fullscreen
-        shell: bash
-        run: |
-          python3 - <<'PY'
-          import glob
-          import re
+          if [[ "$MAIN_ACTIVITY" == *.java ]]; then
+            cat > "$MAIN_ACTIVITY" <<EOF
+          package $PACKAGE;
 
-          root = "android/app/src/main/java"
+          import android.os.Bundle;
+          import android.view.View;
+          import android.view.WindowManager;
+          import com.getcapacitor.BridgeActivity;
+          import androidx.core.view.WindowCompat;
+          import androidx.core.view.WindowInsetsCompat;
+          import androidx.core.view.WindowInsetsControllerCompat;
 
-          files = (
-              glob.glob(root + "/**/MainActivity.java", recursive=True)
-              + glob.glob(root + "/**/MainActivity.kt", recursive=True)
-          )
+          public class MainActivity extends BridgeActivity {
+              private void showSystemBars() {
+                  getWindow().clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
+                  WindowCompat.setDecorFitsSystemWindows(getWindow(), true);
+                  WindowInsetsControllerCompat controller =
+                      WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+                  controller.show(WindowInsetsCompat.Type.systemBars());
+                  controller.setSystemBarsBehavior(
+                      WindowInsetsControllerCompat.BEHAVIOR_DEFAULT
+                  );
+                  getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_VISIBLE);
+              }
 
-          if len(files) != 1:
-              raise RuntimeError(
-                  "Expected exactly one MainActivity.java or MainActivity.kt; found: "
-                  + str(files)
-              )
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+                  showSystemBars();
+              }
 
-          path = files[0]
-          is_kotlin = path.endswith(".kt")
+              @Override
+              public void onWindowFocusChanged(boolean hasFocus) {
+                  super.onWindowFocusChanged(hasFocus);
+                  if (hasFocus) showSystemBars();
+              }
+          }
+          EOF
+          else
+            cat > "$MAIN_ACTIVITY" <<EOF
+          package $PACKAGE
 
-          with open(path, "r", encoding="utf-8") as f:
-              source = f.read()
+          import android.os.Bundle
+          import android.view.View
+          import android.view.WindowManager
+          import com.getcapacitor.BridgeActivity
+          import androidx.core.view.WindowCompat
+          import androidx.core.view.WindowInsetsCompat
+          import androidx.core.view.WindowInsetsControllerCompat
 
-          imports = [
-              "import android.os.Build",
-              "import android.os.Bundle",
-              "import android.view.WindowInsets",
-              "import android.view.WindowManager"
-          ]
-
-          if not is_kotlin:
-              imports = [item + ";" for item in imports]
-
-          package_match = re.search(r"^package\s+[^;\n]+;?\s*$", source, re.M)
-
-          if not package_match:
-              raise RuntimeError("MainActivity package declaration not found")
-
-          missing = [
-              item for item in imports
-              if not re.search(
-                  r"^" + re.escape(item) + r"\s*$",
-                  source,
-                  re.M
-              )
-          ]
-
-          if missing:
-              insert_at = package_match.end()
-              source = (
-                  source[:insert_at]
-                  + "\n"
-                  + "\n".join(missing)
-                  + source[insert_at:]
-              )
-
-          if is_kotlin:
-              class_match = re.search(
-                  r"class\s+MainActivity\b[^\n{]*",
-                  source
-              )
-
-              if not class_match:
-                  raise RuntimeError("Kotlin MainActivity class not found")
-
-              header = class_match.group(0)
-
-              if "{" not in header:
-                  source = (
-                      source[:class_match.end()]
-                      + " {"
-                      + source[class_match.end():]
-                  )
-                  class_match = re.search(
-                      r"class\s+MainActivity\b[^\n{]*\{",
-                      source
-                  )
-
-              if not class_match:
-                  raise RuntimeError("Could not locate Kotlin class body")
-
-              method = """
+          class MainActivity : BridgeActivity() {
               private fun showSystemBars() {
                   window.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
-
-                  @Suppress("DEPRECATION")
-                  window.decorView.systemUiVisibility = 0
-
-                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                      window.setDecorFitsSystemWindows(true)
-                      window.insetsController?.show(
-                          WindowInsets.Type.statusBars() or
-                          WindowInsets.Type.navigationBars()
-                      )
-                  }
+                  WindowCompat.setDecorFitsSystemWindows(window, true)
+                  val controller = WindowCompat.getInsetsController(window, window.decorView)
+                  controller.show(WindowInsetsCompat.Type.systemBars())
+                  controller.systemBarsBehavior =
+                      WindowInsetsControllerCompat.BEHAVIOR_DEFAULT
+                  window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_VISIBLE
               }
-          """
 
-              if "showSystemBars()" not in source:
-                  on_create = re.search(
-                      r"override\s+fun\s+onCreate\s*\([^)]*\)\s*\{",
-                      source
-                  )
-
-                  if on_create:
-                      super_call = re.search(
-                          r"super\.onCreate\s*\([^)]*\)",
-                          source[on_create.end():]
-                      )
-
-                      if not super_call:
-                          raise RuntimeError(
-                              "Could not find super.onCreate in Kotlin MainActivity"
-                          )
-
-                      insert_at = (
-                          on_create.end()
-                          + super_call.end()
-                      )
-
-                      source = (
-                          source[:insert_at]
-                          + "\n        showSystemBars()\n"
-                          + source[insert_at:]
-                      )
-                  else:
-                      insert_at = class_match.end()
-                      source = (
-                          source[:insert_at]
-                          + """
               override fun onCreate(savedInstanceState: Bundle?) {
                   super.onCreate(savedInstanceState)
                   showSystemBars()
               }
-          """
-                          + source[insert_at:]
-                      )
 
-                  last_brace = source.rfind("}")
-
-                  if last_brace < 0:
-                      raise RuntimeError("Kotlin class closing brace not found")
-
-                  source = (
-                      source[:last_brace]
-                      + method
-                      + "\n"
-                      + source[last_brace:]
-                  )
-
-          else:
-              class_match = re.search(
-                  r"class\s+MainActivity\b[^{]*\{",
-                  source
-              )
-
-              if not class_match:
-                  raise RuntimeError("Java MainActivity class not found")
-
-              method = """
-              private void showSystemBars() {
-                  getWindow().clearFlags(
-                      WindowManager.LayoutParams.FLAG_FULLSCREEN
-                  );
-
-                  getWindow().getDecorView().setSystemUiVisibility(0);
-
-                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                      getWindow().setDecorFitsSystemWindows(true);
-
-                      if (getWindow().getInsetsController() != null) {
-                          getWindow().getInsetsController().show(
-                              WindowInsets.Type.statusBars()
-                              | WindowInsets.Type.navigationBars()
-                          );
-                      }
-                  }
+              override fun onWindowFocusChanged(hasFocus: Boolean) {
+                  super.onWindowFocusChanged(hasFocus)
+                  if (hasFocus) showSystemBars()
               }
-          """
+          }
+          EOF
+          fi
 
-              if "showSystemBars()" not in source:
-                  on_create = re.search(
-                      r"protected\s+void\s+onCreate\s*\([^)]*\)\s*\{",
-                      source
-                  )
-
-                  if on_create:
-                      super_call = re.search(
-                          r"super\.onCreate\s*\([^)]*\)\s*;",
-                          source[on_create.end():]
-                      )
-
-                      if not super_call:
-                          raise RuntimeError(
-                              "Could not find super.onCreate in Java MainActivity"
-                          )
-
-                      insert_at = (
-                          on_create.end()
-                          + super_call.end()
-                      )
-
-                      source = (
-                          source[:insert_at]
-                          + "\n        showSystemBars();\n"
-                          + source[insert_at:]
-                      )
-                  else:
-                      insert_at = class_match.end()
-                      source = (
-                          source[:insert_at]
-                          + """
-              @Override
-              protected void onCreate(Bundle savedInstanceState) {
-                  super.onCreate(savedInstanceState);
-                  showSystemBars();
-              }
-          """
-                          + source[insert_at:]
-                      )
-
-                  last_brace = source.rfind("}")
-
-                  if last_brace < 0:
-                      raise RuntimeError("Java class closing brace not found")
-
-                  source = (
-                      source[:last_brace]
-                      + method
-                      + "\n"
-                      + source[last_brace:]
-                  )
-
-          with open(path, "w", encoding="utf-8") as f:
-              f.write(source)
-
-          print("Updated MainActivity:", path)
-          print("Fullscreen flag cleared; system bars configured as visible.")
-          PY
+      - name: Sync Android project
+        run: npx cap sync android
 
       - name: Install image tools
         run: |
           sudo apt-get update
           sudo apt-get install -y python3-pil
 
-      - name: Create clear large centered logo icon
+      - name: Create brighter and clearer logo icon
         run: |
           python3 - <<'PY'
           import os
-          from PIL import Image, ImageFilter
+          import shutil
+          from PIL import Image, ImageDraw, ImageChops, ImageEnhance, ImageFilter
 
           logo_path = "public/logo.png"
 
-          if not os.path.isfile(logo_path):
-              raise FileNotFoundError(
-                  "public/logo.png পাওয়া যায়নি। আপলোড করা মূল লোগোটি "
-                  "public/logo.png নামে Repository-তে রাখুন।"
-              )
+          if not os.path.exists(logo_path):
+              raise FileNotFoundError("public/logo.png পাওয়া যায়নি")
+
+          S = 1024
 
           original = Image.open(logo_path).convert("RGBA")
+          white = Image.new("RGBA", original.size, "white")
+          white.alpha_composite(original)
+          logo = white.convert("RGB")
 
-          print("Original logo dimensions:", original.size)
+          diff = ImageChops.difference(
+              logo,
+              Image.new("RGB", logo.size, "white")
+          ).convert("L")
 
-          if original.width != original.height:
-              raise ValueError(
-                  "Logo canvas must be square. The original image will not be cropped or stretched."
-              )
+          diff = diff.point(lambda p: 255 if p > 22 else 0)
+          bbox = diff.getbbox()
 
-          # Keep the complete original image and all its colors.
-          # No cropping, background replacement, or added graphics.
-          master = original.resize(
-              (2048, 2048),
-              Image.Resampling.LANCZOS
+          if not bbox:
+              raise ValueError("লোগোর দৃশ্যমান অংশ শনাক্ত করা যায়নি")
+
+          logo = logo.crop(bbox)
+
+          # সামান্য উজ্জ্বল করা
+          logo = ImageEnhance.Brightness(logo).enhance(1.10)
+
+          # হালকা কনট্রাস্ট উন্নত করা
+          logo = ImageEnhance.Contrast(logo).enhance(1.03)
+
+          # সামান্য ছোট, কিন্তু আগের মতোই বড়
+          pad = max(2, int(max(logo.size) * 0.018))
+          padded = Image.new(
+              "RGB",
+              (logo.width + pad * 2, logo.height + pad * 2),
+              "white"
           )
+          padded.paste(logo, (pad, pad))
+          logo = padded
 
-          # Gentle sharpness improvement.
-          master = master.filter(
-              ImageFilter.UnsharpMask(
-                  radius=1.0,
-                  percent=100,
-                  threshold=2
-              )
+          logo.thumbnail((950, 950), Image.Resampling.LANCZOS)
+
+          icon = Image.new("RGB", (S, S), "white")
+          x = (S - logo.width) // 2
+          y = (S - logo.height) // 2
+          icon.paste(logo, (x, y))
+
+          draw = ImageDraw.Draw(icon)
+          draw.rectangle(
+              (5, 5, 1018, 1018),
+              outline="#E2E2E2",
+              width=3
           )
 
           res = "android/app/src/main/res"
 
-          # Remove adaptive launcher resources so Android does not
-          # independently shrink the supplied launcher artwork.
-          adaptive = os.path.join(res, "mipmap-anydpi-v26")
-
-          if os.path.isdir(adaptive):
-              import shutil
-              shutil.rmtree(adaptive)
+          shutil.rmtree(
+              f"{res}/mipmap-anydpi-v26",
+              ignore_errors=True
+          )
 
           sizes = {
               "mdpi": 48,
@@ -366,36 +228,30 @@ jobs:
           }
 
           for density, size in sizes.items():
-              folder = os.path.join(res, "mipmap-" + density)
+              folder = f"{res}/mipmap-{density}"
               os.makedirs(folder, exist_ok=True)
 
-              icon = master.resize(
+              small = icon.resize(
                   (size, size),
                   Image.Resampling.LANCZOS
               )
 
-              icon = icon.filter(
+              small = small.filter(
                   ImageFilter.UnsharpMask(
-                      radius=0.6,
-                      percent=110,
+                      radius=0.5,
+                      percent=65,
                       threshold=2
                   )
               )
 
-              icon.save(
-                  os.path.join(folder, "ic_launcher.png"),
-                  optimize=True
-              )
+              small.save(f"{folder}/ic_launcher.png")
+              small.save(f"{folder}/ic_launcher_round.png")
 
-              icon.save(
-                  os.path.join(folder, "ic_launcher_round.png"),
-                  optimize=True
-              )
+              foreground = f"{folder}/ic_launcher_foreground.png"
+              if os.path.exists(foreground):
+                  os.remove(foreground)
 
-          master.save("icon-preview.png", optimize=True)
-
-          print("Launcher icons generated successfully.")
-          print("Original logo proportions and design preserved.")
+          print("Logo icon তৈরি সম্পন্ন")
           PY
 
       - name: Build APK
@@ -408,10 +264,8 @@ jobs:
         run: |
           cp android/app/build/outputs/apk/debug/app-debug.apk "Uttar Noltek.apk"
 
-      - name: Upload APK and icon preview
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: Uttar Noltek
-          path: |
-            Uttar Noltek.apk
-            icon-preview.png
+          path: Uttar Noltek.apk
