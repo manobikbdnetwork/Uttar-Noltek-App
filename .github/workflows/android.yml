@@ -22,7 +22,6 @@ jobs:
         uses: actions/setup-node@v5
         with:
           node-version: 22
-          cache: npm
 
       - name: Setup Java
         uses: actions/setup-java@v5
@@ -78,18 +77,13 @@ jobs:
 
           S = 1024
 
-          # মূল লোগো লোড
           original = Image.open(logo_path).convert("RGBA")
-
-          # স্বচ্ছ অংশ সাদা ব্যাকগ্রাউন্ডে বসানো
           bg = Image.new("RGBA", original.size, "white")
           bg.alpha_composite(original)
           logo = bg.convert("RGB")
 
-          # চারপাশের অতিরিক্ত সাদা জায়গা বাদ
           diff = ImageChops.difference(
-              logo,
-              Image.new("RGB", logo.size, "white")
+              logo, Image.new("RGB", logo.size, "white")
           ).convert("L")
 
           bbox = diff.point(
@@ -102,54 +96,36 @@ jobs:
           if logo.width == 0 or logo.height == 0:
               raise ValueError("লোগোর দৃশ্যমান অংশ পাওয়া যায়নি")
 
-          # দৃশ্যমান লোগোকে বড় করা
-          scale = min(
-              1000 / logo.width,
-              1000 / logo.height
-          )
+          scale = min(1000 / logo.width, 1000 / logo.height)
 
           new_size = (
               max(1, round(logo.width * scale)),
               max(1, round(logo.height * scale))
           )
 
-          logo = logo.resize(
-              new_size,
-              Image.Resampling.LANCZOS
-          )
+          logo = logo.resize(new_size, Image.Resampling.LANCZOS)
 
-          # উজ্জ্বলতা, কনট্রাস্ট ও রং বৃদ্ধি
           logo = ImageEnhance.Brightness(logo).enhance(1.22)
           logo = ImageEnhance.Contrast(logo).enhance(1.10)
           logo = ImageEnhance.Color(logo).enhance(1.12)
 
-          # স্পষ্টতা বাড়ানো
           logo = logo.filter(
               ImageFilter.UnsharpMask(
-                  radius=1.2,
-                  percent=100,
-                  threshold=2
+                  radius=1.2, percent=100, threshold=2
               )
           )
 
-          # 1024x1024 সাদা ক্যানভাসে বড় লোগো
           icon = Image.new("RGB", (S, S), "white")
-
           x = (S - logo.width) // 2
           y = (S - logo.height) // 2
-
           icon.paste(logo, (x, y))
 
-          # পুরোনো adaptive icon সরানো,
-          # যাতে নতুন PNG launcher icon ব্যবহার হয়
           res = "android/app/src/main/res"
-
           shutil.rmtree(
               f"{res}/mipmap-anydpi-v26",
               ignore_errors=True
           )
 
-          # Android launcher icon sizes
           sizes = {
               "mdpi": 48,
               "hdpi": 72,
@@ -163,26 +139,17 @@ jobs:
               os.makedirs(folder, exist_ok=True)
 
               small = icon.resize(
-                  (size, size),
-                  Image.Resampling.LANCZOS
+                  (size, size), Image.Resampling.LANCZOS
               )
 
-              small.save(
-                  f"{folder}/ic_launcher.png"
-              )
+              small.save(f"{folder}/ic_launcher.png")
+              small.save(f"{folder}/ic_launcher_round.png")
 
-              small.save(
-                  f"{folder}/ic_launcher_round.png"
-              )
-
-              foreground = (
-                  f"{folder}/ic_launcher_foreground.png"
-              )
-
+              foreground = f"{folder}/ic_launcher_foreground.png"
               if os.path.exists(foreground):
                   os.remove(foreground)
 
-          print("বড় ও উজ্জ্বল launcher logo তৈরি হয়েছে")
+          print("বড় ও উজ্জ্বল লোগো তৈরি হয়েছে")
           PY
 
       - name: Disable Android fullscreen
@@ -220,37 +187,21 @@ jobs:
           import androidx.core.view.WindowInsetsControllerCompat;
 
           public class MainActivity extends BridgeActivity {
-
               private void showSystemBars() {
-                  getWindow().clearFlags(
-                      WindowManager.LayoutParams.FLAG_FULLSCREEN
-                  );
-
-                  getWindow().addFlags(
-                      WindowManager.LayoutParams.FLAG_FORCE_NOT_FULLSCREEN
-                  );
-
+                  getWindow().clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
+                  getWindow().addFlags(WindowManager.LayoutParams.FLAG_FORCE_NOT_FULLSCREEN);
                   getWindow().setStatusBarColor(Color.WHITE);
                   getWindow().setNavigationBarColor(Color.WHITE);
 
-                  WindowCompat.setDecorFitsSystemWindows(
-                      getWindow(), true
-                  );
+                  WindowCompat.setDecorFitsSystemWindows(getWindow(), true);
 
                   WindowInsetsControllerCompat controller =
-                      WindowCompat.getInsetsController(
-                          getWindow(),
-                          getWindow().getDecorView()
-                      );
+                      WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
 
-                  controller.show(
-                      WindowInsetsCompat.Type.systemBars()
-                  );
-
+                  controller.show(WindowInsetsCompat.Type.systemBars());
                   controller.setSystemBarsBehavior(
                       WindowInsetsControllerCompat.BEHAVIOR_DEFAULT
                   );
-
                   controller.setAppearanceLightStatusBars(true);
                   controller.setAppearanceLightNavigationBars(true);
               }
@@ -270,9 +221,7 @@ jobs:
               @Override
               public void onWindowFocusChanged(boolean hasFocus) {
                   super.onWindowFocusChanged(hasFocus);
-                  if (hasFocus) {
-                      showSystemBars();
-                  }
+                  if (hasFocus) showSystemBars();
               }
           }
           EOF
@@ -289,36 +238,21 @@ jobs:
           import androidx.core.view.WindowInsetsControllerCompat
 
           class MainActivity : BridgeActivity() {
-
               private fun showSystemBars() {
-                  window.clearFlags(
-                      WindowManager.LayoutParams.FLAG_FULLSCREEN
-                  )
-
-                  window.addFlags(
-                      WindowManager.LayoutParams.FLAG_FORCE_NOT_FULLSCREEN
-                  )
-
+                  window.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
+                  window.addFlags(WindowManager.LayoutParams.FLAG_FORCE_NOT_FULLSCREEN)
                   window.statusBarColor = Color.WHITE
                   window.navigationBarColor = Color.WHITE
 
-                  WindowCompat.setDecorFitsSystemWindows(
-                      window, true
+                  WindowCompat.setDecorFitsSystemWindows(window, true)
+
+                  val controller = WindowCompat.getInsetsController(
+                      window, window.decorView
                   )
 
-                  val controller =
-                      WindowCompat.getInsetsController(
-                          window,
-                          window.decorView
-                      )
-
-                  controller.show(
-                      WindowInsetsCompat.Type.systemBars()
-                  )
-
+                  controller.show(WindowInsetsCompat.Type.systemBars())
                   controller.systemBarsBehavior =
                       WindowInsetsControllerCompat.BEHAVIOR_DEFAULT
-
                   controller.isAppearanceLightStatusBars = true
                   controller.isAppearanceLightNavigationBars = true
               }
@@ -335,9 +269,7 @@ jobs:
 
               override fun onWindowFocusChanged(hasFocus: Boolean) {
                   super.onWindowFocusChanged(hasFocus)
-                  if (hasFocus) {
-                      showSystemBars()
-                  }
+                  if (hasFocus) showSystemBars()
               }
           }
           EOF
@@ -349,9 +281,7 @@ jobs:
           import glob
           import re
 
-          for path in glob.glob(
-              "android/app/src/main/res/values*/styles.xml"
-          ):
+          for path in glob.glob("android/app/src/main/res/values*/styles.xml"):
               with open(path, encoding="utf-8") as f:
                   data = f.read()
 
@@ -369,31 +299,16 @@ jobs:
 
               def patch(match):
                   body = match.group(2)
-
                   if "android:windowFullscreen" not in body:
-                      body += (
-                          '\n        <item name="android:windowFullscreen">'
-                          'false</item>\n'
-                      )
+                      body += '\n<item name="android:windowFullscreen">false</item>\n'
+                  return match.group(1) + body + match.group(3)
 
-                  return (
-                      match.group(1)
-                      + body
-                      + match.group(3)
-                  )
-
-              updated = re.sub(
-                  pattern,
-                  patch,
-                  updated,
-                  flags=re.S
-              )
+              updated = re.sub(pattern, patch, updated, flags=re.S)
 
               if updated != data:
                   with open(path, "w", encoding="utf-8") as f:
                       f.write(updated)
-
-                  print("Fullscreen setting updated:", path)
+                  print("Updated:", path)
           PY
 
       - name: Sync Capacitor Android
